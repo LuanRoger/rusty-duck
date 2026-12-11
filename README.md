@@ -14,7 +14,7 @@ A lightweight [DuckDuckGo-style bang](https://duckduckgo.com/bangs) redirect ser
 
 Access https://search.luanroger.dev/search?q=!yt+rust+cloudflare+workers.
 
-The query is resolved against an embedded bang data set and redirected to the matching search provider, check the [`bangs.json`](https://raw.githubusercontent.com/LuanRoger/rusty-duck/refs/heads/main/public/bangs.json).
+The query is resolved against an embedded bang data set and redirected to the matching search provider, check the [`bangs.json`](data/bangs.json).
 
 To use in your browser, register rusty-duck as a search engine in your browser's settings.
 
@@ -53,7 +53,7 @@ pnpm dev
 
 Turbo builds the Worker and Astro separately before starting Wrangler. Wrangler serves `apps/web/dist` directly as Worker Static Assets. Use the Astro dev server for frontend hot reload; to update the integrated Wrangler preview, rebuild the changed workspace from another terminal with `pnpm --filter web build` or `pnpm --filter app build`.
 
-Cargo builds only the Rust code and regenerates its embedded bang database when `apps/app/public/bangs.json` changes. It does not run Astro or require Node.js or pnpm.
+Cargo builds only the Rust code and regenerates its embedded bang database when `data/bangs.json` changes. It does not run Astro or require Node.js or pnpm.
 
 Wrangler serves the Worker at `http://localhost:8787` by default. Open `/` for the home page, or test the health endpoint and a redirect with:
 

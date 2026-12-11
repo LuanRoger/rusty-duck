@@ -8,7 +8,7 @@ use std::{
 use fst::MapBuilder;
 use serde::Deserialize;
 
-const BANGS_JSON_FILE: &str = "../../bangs.json";
+const BANGS_JSON_FILE: &str = "../../data/bangs.json";
 const BANGS_FST_FILE: &str = "bangs.fst";
 const URLS_BIN_FILE: &str = "urls.txt";
 
@@ -22,7 +22,8 @@ fn main() {
     println!("cargo:rerun-if-changed={BANGS_JSON_FILE}");
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR needs to be available"));
-    let bangs_json_raw = fs::read_to_string(BANGS_JSON_FILE).expect("Bang file was not found");
+    let bangs_json_raw = fs::read_to_string(BANGS_JSON_FILE)
+        .unwrap_or_else(|err| panic!("Failed to read {BANGS_JSON_FILE}: {err}"));
     let mut bangs: Vec<Bang> =
         serde_json::from_str(&bangs_json_raw).expect("Was not possible to parse JSON bang file");
 
