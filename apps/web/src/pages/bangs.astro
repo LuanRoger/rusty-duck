@@ -1,7 +1,112 @@
 ---
+import SearchIcon from "../assets/icons/search.svg";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base>
-    <h1 class="font-bold">TODO</h1>
+    <main class="mx-auto flex max-w-2xl flex-col gap-6">
+        <div class="sticky top-2 bg-base-100 z-10">
+            <label class="input input-lg w-full">
+                <SearchIcon width={20} height={20} aria-hidden="true" />
+                <input
+                    id="bang-search"
+                    type="search"
+                    aria-label="Search bangs"
+                    placeholder="Search by site, domain, or shortcut"
+                    aria-controls="bang-results"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+            </label>
+        </div>
+
+        <section aria-labelledby="bang-heading" class="flex flex-col gap-2">
+            <span
+                id="bang-count"
+                role="status"
+                class="text-sm text-base-content self-end"
+            >
+                Loading bangs…
+            </span>
+            <ul
+                id="bang-results"
+                class="list rounded-box bg-base-100 shadow-sm"
+            ></ul>
+            <template id="bang-row">
+                <li class="list-row items-center break-all">
+                    <kbd class="kbd kbd-lg min-w-14"></kbd>
+                    <div>
+                        <div class="font-semibold" data-name></div>
+                        <div
+                            class="text-sm text-base-content/70"
+                            data-domain
+                        ></div>
+                    </div>
+                </li>
+            </template>
+            <p
+                id="bang-empty"
+                class="py-8 text-center text-base-content/70"
+                hidden
+            >
+                No matching bangs. Try a different site or shortcut.
+            </p>
+        </section>
+    </main>
 </Base>
+
+<script>
+    import {
+        BANG_SEARCH_DEBOUNCE_MS,
+        BANG_SEARCH_RESULT_LIMIT,
+    } from "../lib/constants";
+    import BangWorker from "../workers/bangs.ts?worker";
+    import type {
+        BangSearchRequest,
+        BangSearchResponse,
+    } from "../ types/bang-search";
+
+    const input = document.querySelector<HTMLInputElement>("#bang-search")!;
+    const results = document.getElementById("bang-results")!;
+    const count = document.getElementById("bang-count")!;
+    const empty = document.getElementById("bang-empty")!;
+    const template = document.querySelector<HTMLTemplateElement>("#bang-row")!;
+    const worker = new BangWorker();
+
+    worker.onmessage = ({ data }: MessageEvent<BangSearchResponse>) => {
+        const { query, matches, hasMore } = data;
+        if (query !== input.value) return;
+
+        const rows = matches.map(({ t, s, d }) => {
+            const row = template.content.cloneNode(true) as DocumentFragment;
+            row.querySelector("kbd")!.textContent = `!${t}`;
+            row.querySelector("[data-name]")!.textContent = s;
+            row.querySelector("[data-domain]")!.textContent = d;
+            return row;
+        });
+        results.replaceChildren(...rows);
+        count.textContent = hasMore
+            ? `Showing first ${rows.length} results`
+            : `${rows.length} ${rows.length === 1 ? "result" : "results"}`;
+        empty.hidden = rows.length !== 0;
+    };
+
+    worker.onerror = () => {
+        count.textContent = "Could not load bangs. Reload to retry.";
+        input.disabled = true;
+    };
+
+    function requestResults() {
+        worker.postMessage({
+            query: input.value,
+            limit: BANG_SEARCH_RESULT_LIMIT,
+        } satisfies BangSearchRequest);
+    }
+
+    let timer: number;
+    input.addEventListener("input", () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(requestResults, BANG_SEARCH_DEBOUNCE_MS);
+    });
+    requestResults();
+</script>

@@ -8,7 +8,7 @@ use std::{
 use fst::MapBuilder;
 use serde::Deserialize;
 
-const BANGS_JSON_FILE: &str = "public/bangs.json";
+const BANGS_JSON_FILE: &str = "../../bangs.json";
 const BANGS_FST_FILE: &str = "bangs.fst";
 const URLS_BIN_FILE: &str = "urls.txt";
 
