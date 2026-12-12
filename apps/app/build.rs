@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     env,
     fs::{self, File},
     io::BufWriter,
@@ -37,17 +38,21 @@ fn main() {
     let mut builder =
         MapBuilder::new(bangs_file_writer).expect("Was not possible to create the FST builder");
     let mut urls = Vec::new();
+    let mut url_offsets = HashMap::new();
 
-    for bang in bangs {
-        let offset = urls.len();
+    for bang in &bangs {
         let bytes = bang.u.as_bytes();
-        let lenght = bytes.len();
+        let length = bytes.len();
 
-        assert!(lenght <= u16::MAX as usize);
+        assert!(length <= u16::MAX as usize);
 
-        urls.extend_from_slice(bytes);
+        let offset = *url_offsets.entry(bang.u.as_str()).or_insert_with(|| {
+            let offset = urls.len();
+            urls.extend_from_slice(bytes);
+            offset
+        });
 
-        let packed = (offset as u64) << 16 | lenght as u64;
+        let packed = (offset as u64) << 16 | length as u64;
 
         builder
             .insert(&bang.t, packed)

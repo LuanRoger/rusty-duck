@@ -10,7 +10,7 @@ mod bang_find {
     use rusty_duck::bang::get_bangs_fst;
     use serde::Deserialize;
 
-    const BANGS_JSON_FILE: &str = include_str!("../public/bangs.json");
+    const BANGS_JSON_FILE: &str = include_str!("../../../data/bangs.json");
     static BANGS: OnceLock<HashMap<String, Bang>> = OnceLock::new();
 
     #[derive(Deserialize)]
