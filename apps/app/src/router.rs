@@ -1,11 +1,12 @@
 use worker::{Env, Method, Request, Response, ResponseBody, Result};
 
-use crate::handlers::{health, query};
+use crate::handlers::{health, query, suggest};
 
 pub async fn route(req: Request, env: Env) -> Result<Response> {
     match req.path().as_str() {
         "/system" => return get(req.method(), health),
         "/search" => return get(req.method(), || query(&req)),
+        "/suggest" => return get(req.method(), || suggest(&req)),
         _ => {}
     }
 
