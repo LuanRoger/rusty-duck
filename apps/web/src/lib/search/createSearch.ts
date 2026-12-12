@@ -1,5 +1,5 @@
 import Fuse, { type IFuseOptions } from "fuse.js";
-import type { SearchResults } from "../../ types/search";
+import type { SearchResults } from "../../types/search";
 
 export function createSearch<T>(items: readonly T[], options: IFuseOptions<T>) {
     const fuse = new Fuse(items, options);
