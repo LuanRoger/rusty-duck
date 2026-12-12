@@ -1,7 +1,7 @@
 import data from "@data/bangs.json?raw";
 import { BANG_PREFIX_REGEX, BANG_SEARCH_THRESHOLD } from "../lib/constants";
 import { createSearch } from "../lib/search/createSearch";
-import type { Bang, BangSearchRequest, BangSearchResponse } from "../ types/bang-search";
+import type { Bang, BangSearchRequest, BangSearchResponse } from "../types/bang-search";
 
 const bangs: Bang[] = JSON.parse(data);
 const search = createSearch(bangs, {
