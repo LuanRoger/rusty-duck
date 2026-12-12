@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+    <ShortName>Rusty Duck</ShortName>
+    <Description>Fast search with bangs</Description>
+    <InputEncoding>UTF-8</InputEncoding>
+    <Url
+        type="text/html"
+        template="https://search.luanroger.dev/search?q={searchTerms}"
+    />
+    <Url
+        type="application/x-suggestions+json"
+        template="https://search.luanroger.dev/suggest?q={searchTerms}"
+    />
+</OpenSearchDescription>
