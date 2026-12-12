@@ -19,8 +19,21 @@ The query is resolved against an embedded bang data set and redirected to the ma
 To use in your browser, register rusty-duck as a search engine in your browser's settings.
 
 ```
-https://search.luanroger.dev/?q=%s
+https://search.luanroger.dev/search?q=%s
 ```
+
+### Search responses
+
+`/search` requires exactly one non-blank `q` parameter. Other parameters are ignored.
+
+| Request | Response |
+| --- | --- |
+| `/search?q=rust` | `307` redirect to the default provider (Google) |
+| `/search?q=!yt+rust` | `307` redirect to YouTube |
+| `/search` or `/search?foo=bar` | `400` — missing `q` |
+| `/search?q=` or `/search?q=+` | `400` — blank `q` |
+| `/search?q=a&q=b` | `400` — duplicate `q` |
+| `/search?q=!banginexistente` | `404` — no search destination found |
 
 ## Requirements
 
