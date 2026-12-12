@@ -35,6 +35,16 @@ https://search.luanroger.dev/search?q=%s
 | `/search?q=a&q=b` | `400` — duplicate `q` |
 | `/search?q=!banginexistente` | `404` — no search destination found |
 
+### OpenSearch suggestions
+
+Browsers that discover [Rusty Duck via OpenSearch](https://search.luanroger.dev/opensearch.xml) can request suggestions from `GET /suggest?q=%21git`. The response is `[originalQuery, suggestions]`. The same `q` validation applies as for `/search`.
+
+- `!` returns a short list of popular bangs.
+- `!git` returns up to 10 matching triggers in lexicographic order, using the existing FST.
+- Plain text, unknown prefixes and bangs followed by whitespace return no suggestions.
+
+When search suggestions are enabled, the browser may send **any partial query** before you press Enter. The Worker does not log these queries or forward them to search providers, and sends `Cache-Control: no-store`. To avoid sending partial queries, disable search suggestions in your browser or configure only the manual search URL above.
+
 ## Requirements
 
 - [Rust](https://www.rust-lang.org/tools/install) with the `wasm32-unknown-unknown` target
@@ -72,6 +82,7 @@ Wrangler serves the Worker at `http://localhost:8787` by default. Open `/` for t
 
 ```sh
 curl http://localhost:8787/system
+curl -i 'http://localhost:8787/suggest?q=%21git'
 curl -i 'http://localhost:8787/search?q=!g+rust+language'
 ```
 
