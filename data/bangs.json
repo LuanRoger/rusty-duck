@@ -1,6 +1,15 @@
 [
   {
     "c": "AI",
+    "d": "www.noai.duckduckgo.com",
+    "r": 0,
+    "s": "NO AI",
+    "sc": "AI",
+    "t": "noai",
+    "u": "https://noai.duckduckgo.com?q={{{s}}}"
+  },
+  {
+    "c": "AI",
     "d": "www.t3.chat",
     "r": 0,
     "s": "T3 Chat",
