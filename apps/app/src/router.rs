@@ -5,7 +5,14 @@ use crate::handlers::{health, query, suggest};
 pub async fn route(req: Request, env: Env) -> Result<Response> {
     match req.path().as_str() {
         "/system" => return get(req.method(), health),
-        "/search" => return get(req.method(), || query(&req)),
+        "/search" => {
+            return match req.method() {
+                Method::Get => query(&req, &env).await,
+                Method::Head => Ok(query(&req, &env).await?.into_parts().0.empty()),
+                _ => method_error(),
+            };
+        }
+        path if path.starts_with("/result-template") => return Response::error("Not found", 404),
         "/suggest" => return get(req.method(), || suggest(&req)),
         _ => {}
     }
@@ -27,9 +34,13 @@ fn get(method: Method, handler: impl FnOnce() -> Result<Response>) -> Result<Res
                 .with_header("Content-Length", &length.to_string())?
                 .empty())
         }
-        _ => Ok(Response::builder()
-            .with_status(405)
-            .with_header("Allow", "GET,HEAD")?
-            .empty()),
+        _ => method_error(),
     }
+}
+
+fn method_error() -> Result<Response> {
+    Ok(Response::builder()
+        .with_status(405)
+        .with_header("Allow", "GET,HEAD")?
+        .empty())
 }

@@ -1,9 +1,10 @@
-use std::borrow::Cow;
+use std::{borrow::Cow, collections::BTreeMap};
 
-use worker::{Request, Response, Result};
+use worker::{Env, Method, Request, Response, Result};
 
 use crate::bang::suggest_bangs;
-use crate::resolver::{URLResult, mount_url, parse};
+use crate::resolver::{Input, Intent, Resolution, URLResult, classify, resolve};
+use crate::results;
 
 #[derive(Debug, PartialEq, Eq)]
 enum QueryError {
@@ -12,34 +13,87 @@ enum QueryError {
     Empty,
 }
 
-pub fn query(req: &Request) -> Result<Response> {
-    with_query(req, |query| match mount_url(parse(query)) {
-        URLResult::Redirect(url) => Ok(Response::builder()
+pub async fn query(req: &Request, env: &Env) -> Result<Response> {
+    let url = req.inner().url();
+    let query = match query_param(&url) {
+        Ok(q) => q,
+        Err(e) => return invalid(e),
+    };
+    match resolve(&query, classify(&query), request_intent(req)?) {
+        Resolution::Destination(URLResult::Redirect(url)) => Ok(Response::builder()
             .with_status(307)
             .with_header("Location", &url)?
             .empty()),
-        URLResult::NotFound => Response::error("No search destination found for this query", 404),
-    })
+        Resolution::Destination(URLResult::NotFound) => {
+            Response::error("No search destination found for this query", 404)
+        }
+        result => results::respond(env, &query, result).await,
+    }
+}
+
+fn request_intent(req: &Request) -> Result<Intent> {
+    if req.method() == Method::Head {
+        return Ok(Intent::Head);
+    }
+    for header in ["Sec-Purpose", "Purpose"] {
+        if req
+            .headers()
+            .get(header)?
+            .is_some_and(|v| v.to_ascii_lowercase().contains("prefetch"))
+        {
+            return Ok(Intent::Prefetch);
+        }
+    }
+    Ok(Intent::Get)
 }
 
 pub fn suggest(req: &Request) -> Result<Response> {
-    let mut response = with_query(req, |query| {
-        let mut response = Response::from_json(&(query, suggest_bangs(query)))?;
-        response
-            .headers_mut()
-            .set("Content-Type", "application/x-suggestions+json")?;
-        Ok(response)
-    })?;
+    let url = req.inner().url();
+    let mut response = match query_param(&url) {
+        Err(e) => invalid(e)?,
+        Ok(query) => {
+            let mut response = suggestions(req, &query)?;
+            response
+                .headers_mut()
+                .set("Content-Type", "application/x-suggestions+json")?;
+            response
+        }
+    };
     response.headers_mut().set("Cache-Control", "no-store")?;
     Ok(response)
 }
 
-fn with_query(req: &Request, handler: impl FnOnce(&str) -> Result<Response>) -> Result<Response> {
-    match query_param(&req.inner().url()) {
-        Ok(query) => handler(&query),
-        Err(QueryError::Missing) => Response::error("Missing query parameter `q`", 400),
-        Err(QueryError::Duplicate) => Response::error("Duplicate query parameter `q`", 400),
-        Err(QueryError::Empty) => Response::error("Query parameter `q` must not be empty", 400),
+fn suggestions(req: &Request, query: &str) -> Result<Response> {
+    match classify(query) {
+        Input::Bang => Response::from_json(&(query, suggest_bangs(query))),
+        Input::Search => Response::from_json(&(query, Vec::<String>::new())),
+        Input::Action(action) => {
+            let (commands, descriptions) = action.suggestions();
+            Response::from_json(&(query, commands, descriptions))
+        }
+        Input::Calculation(value) => {
+            let ua = req.headers().get("User-Agent")?.unwrap_or_default();
+            calculation_preview(query, &value, &ua)
+        }
+    }
+}
+
+fn calculation_preview(query: &str, value: &str, ua: &str) -> Result<Response> {
+    // Keep the original query selectable on browsers without Chromium metadata.
+    if ua.contains("Firefox/") || ua.contains("Safari/") && !ua.contains("Chrome/") {
+        return Response::from_json(&(query, [query], [value]));
+    }
+    let descriptions = [""];
+    let urls: [&str; 0] = [];
+    let types = BTreeMap::from([("google:suggesttype", ["CALCULATOR"])]);
+    Response::from_json(&(query, [format!("= {value}")], descriptions, urls, types))
+}
+
+fn invalid(error: QueryError) -> Result<Response> {
+    match error {
+        QueryError::Missing => Response::error("Missing query parameter `q`", 400),
+        QueryError::Duplicate => Response::error("Duplicate query parameter `q`", 400),
+        QueryError::Empty => Response::error("Query parameter `q` must not be empty", 400),
     }
 }
 

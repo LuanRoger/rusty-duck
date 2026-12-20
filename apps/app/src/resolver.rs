@@ -1,6 +1,60 @@
+use crate::{
+    actions::{self, Action},
+    bang::{DEFAULT_BANG_SYMBOL, DEFAULT_BANG_TRIGGER, QUERY_PLACEHOLDER, get_bangs_fst},
+    calculator,
+};
 use urlencoding::encode;
 
-use crate::bang::{DEFAULT_BANG_SYMBOL, DEFAULT_BANG_TRIGGER, QUERY_PLACEHOLDER, get_bangs_fst};
+pub(crate) enum Input<'a> {
+    Bang,
+    Search,
+    Calculation(String),
+    Action(Action<'a>),
+}
+
+pub(crate) fn classify(query: &str) -> Input<'_> {
+    if query.starts_with(DEFAULT_BANG_SYMBOL) {
+        Input::Bang
+    } else if query.starts_with(':') {
+        Input::Action(actions::parse(query))
+    } else if let Some(value) = calculator::evaluate(query) {
+        Input::Calculation(value)
+    } else {
+        Input::Search
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Intent {
+    Head,
+    Prefetch,
+    Get,
+}
+
+pub(crate) enum Resolution {
+    Destination(URLResult),
+    Value(&'static str, String),
+    Usage(String),
+    Inspect,
+    Skip,
+    Failed,
+}
+
+pub(crate) fn resolve(query: &str, input: Input, intent: Intent) -> Resolution {
+    match input {
+        Input::Search | Input::Bang => Resolution::Destination(mount_url(parse(query))),
+        Input::Calculation(value) => Resolution::Value("Calculation", value),
+        Input::Action(Action::Valid(cmd)) => match intent {
+            Intent::Head => Resolution::Inspect,
+            Intent::Prefetch => Resolution::Skip,
+            Intent::Get => match (cmd.execute)() {
+                Some(value) => Resolution::Value(cmd.title, value),
+                None => Resolution::Failed,
+            },
+        },
+        Input::Action(action) => Resolution::Usage(action.usage()),
+    }
+}
 
 #[derive(Debug)]
 pub struct Resolver<'a> {
