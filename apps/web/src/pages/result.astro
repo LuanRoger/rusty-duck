@@ -4,22 +4,22 @@ import Base from "../layouts/Base.astro";
 
 <Base>
     <meta slot="head" name="robots" content="noindex,nofollow" />
-    <main class="flex flex-col mx-auto w-fit">
-        <div class="flex flex-row gap-2 w-full items-center">
-            <h1 class="font-bold text-4xl">%%TITLE%%</h1>
-            <div class="badge badge-secondary">%%QUERY%%</div>
+    <main class="flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 wrap-anywhere sm:w-fit">
+        <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-3xl font-bold sm:text-4xl">%%TITLE%%</h1>
+            <div class="badge badge-secondary h-auto max-w-full py-1">%%QUERY%%</div>
         </div>
-        <p class="text-lg font-medium">%%MESSAGE%%</p>
+        <p class="text-lg font-medium empty:hidden">%%MESSAGE%%</p>
         %%BEGIN_VALUE%%
         <section class="card border border-base-300 bg-base-200">
-            <div class="card-body gap-6">
+            <div class="card-body gap-4 p-4 sm:gap-6 sm:p-6">
                 <output
                     id="result"
-                    class="select-all wrap-anywhere font-mono text-2xl font-semibold"
+                    class="select-all font-mono text-base font-semibold sm:text-2xl"
                 >
                     %%VALUE%%
                 </output>
-                <div class="flex flex-wrap items-center gap-5">
+                <div class="flex flex-wrap items-center gap-4 sm:gap-5">
                     <button id="copy" class="btn btn-primary">
                         Copy
                     </button>

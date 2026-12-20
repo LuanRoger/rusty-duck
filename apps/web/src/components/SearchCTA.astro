@@ -5,11 +5,11 @@ import Search from "./Search.astro";
 const { className } = Astro.props;
 ---
 
-<div
+<main
     class:list={["flex flex-col items-center justify-center gap-4", className]}
 >
-    <h1 class="text-7xl font-bold font-display opacity-80 tracking-wide">
+    <h1 class="text-center font-display text-5xl font-bold tracking-wide opacity-80 sm:text-6xl md:text-7xl">
         Rusty Duck
     </h1>
     <Search />
-</div>
+</main>

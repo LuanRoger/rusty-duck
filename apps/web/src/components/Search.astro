@@ -3,18 +3,20 @@ import SearchIcon from "../assets/icons/search.svg";
 ---
 
 <form
-    class="flex flex-col w-full max-w-3/4 gap-1"
+    class="flex w-full flex-col gap-1 sm:max-w-3/4"
     action="/search"
     method="GET"
 >
-    <label class="input w-full" for="search-input">
-        <SearchIcon width={16} height={16} />
+    <label class="input w-full text-base" for="search-input">
+        <SearchIcon width={16} height={16} class="shrink-0" aria-hidden="true" />
         <input
             type="text"
             id="search-input"
             name="q"
+            aria-label="Search"
+            enterkeyhint="search"
             required
-            class="p-2 min-h-11"
+            class="min-w-0 flex-1"
         />
     </label>
     <span class="text-sm opacity-50 self-end">

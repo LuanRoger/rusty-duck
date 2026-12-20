@@ -4,15 +4,21 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base>
-    <main class="mx-auto flex max-w-2xl flex-col gap-6">
+    <main class="flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 sm:gap-6 lg:px-0">
         <div class="sticky top-2 bg-base-100 z-10">
-            <label class="input input-lg w-full">
-                <SearchIcon width={20} height={20} aria-hidden="true" />
+            <label class="input w-full text-base sm:input-lg">
+                <SearchIcon
+                    width={20}
+                    height={20}
+                    class="shrink-0"
+                    aria-hidden="true"
+                />
                 <input
                     id="bang-search"
+                    class="min-w-0 flex-1"
                     type="search"
                     aria-label="Search bangs"
-                    placeholder="Search by site, domain, or shortcut"
+                    placeholder="Site, domain, or shortcut"
                     aria-controls="bang-results"
                     autocomplete="off"
                     spellcheck="false"
@@ -20,7 +26,7 @@ import Base from "../layouts/Base.astro";
             </label>
         </div>
 
-        <section aria-labelledby="bang-heading" class="flex flex-col gap-2">
+        <section aria-label="Bangs" class="flex flex-col gap-2">
             <span
                 id="bang-count"
                 role="status"
@@ -33,15 +39,18 @@ import Base from "../layouts/Base.astro";
                 class="list rounded-box bg-base-100 shadow-sm"
             ></ul>
             <template id="bang-row">
-                <li class="list-row items-center break-all">
-                    <kbd class="kbd kbd-lg min-w-14"></kbd>
-                    <div>
+                <li class="list-row flex justify-between items-center gap-3 p-3 wrap-anywhere sm:gap-4 sm:p-4">
+                    <div class="min-w-0">
                         <div class="font-semibold" data-name></div>
                         <div
                             class="text-sm text-base-content/70"
                             data-domain
                         ></div>
                     </div>
+                    <div
+                        id="bangs-item"
+                        class="badge badge-md badge-primary"
+                    ></div>
                 </li>
             </template>
             <p
@@ -79,11 +88,14 @@ import Base from "../layouts/Base.astro";
 
         const rows = matches.map(({ t, s, d }) => {
             const row = template.content.cloneNode(true) as DocumentFragment;
-            row.querySelector("kbd")!.textContent = `!${t}`;
+
+            row.querySelector("#bangs-item")!.textContent = `!${t}`;
             row.querySelector("[data-name]")!.textContent = s;
             row.querySelector("[data-domain]")!.textContent = d;
+
             return row;
         });
+
         results.replaceChildren(...rows);
         count.textContent = hasMore
             ? `Showing first ${rows.length} results`

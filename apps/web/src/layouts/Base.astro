@@ -17,12 +17,12 @@ const { className } = Astro.props;
             title="Rusty Duck"
             href="/opensearch.xml"
         />
-        <meta name="viewport" content="width=device-width" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
         <title>Rusty Duck</title>
         <slot name="head" />
     </head>
-    <body class:list={["antialiased font-sans", className]}>
+    <body class:list={["flex min-h-dvh flex-col items-center font-sans antialiased", className]}>
         <NavBar />
         <LinksSection />
         <slot />
