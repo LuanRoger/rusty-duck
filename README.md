@@ -2,7 +2,7 @@
 
 A lightweight [DuckDuckGo-style bang](https://duckduckgo.com/bangs) redirect service written in Rust and deployed as a Cloudflare Worker.
 
-`rusty-duck` accepts a search query, resolves its leading bang against an embedded bang database, and redirects the request to the matching search provider. Queries without an explicit bang use Google (`!g`) by default.
+`rusty-duck` resolves leading bangs against a JSON file. It also calculates expressions, converts units and generates UUIDs. Ordinary searches use Google (`!g`) by default.
 
 ## Technology
 
@@ -30,18 +30,50 @@ https://search.luanroger.dev/search?q=%s
 | --- | --- |
 | `/search?q=rust` | `307` redirect to the default provider (Google) |
 | `/search?q=!yt+rust` | `307` redirect to YouTube |
+| `/search?q=1%2B1` | `200` HTML with `2` |
+| `/search?q=5+km+to+m` | `200` HTML with `5000 m` |
+| `/search?q=now+in+iso` | `200` HTML with the current UTC timestamp |
+| `/search?q=%3Auuid` | `200` HTML with a fresh UUID v7 |
+| `/search?q=%3Auuid+v4` | `400` HTML with command usage |
 | `/search` or `/search?foo=bar` | `400` — missing `q` |
 | `/search?q=` or `/search?q=+` | `400` — blank `q` |
 | `/search?q=a&q=b` | `400` — duplicate `q` |
 | `/search?q=!banginexistente` | `404` — no search destination found |
 
+Leading `:` reserves a query for commands. Unknown commands show help. Only a valid GET executes `:uuid`; reload generates a new value. HEAD and marked prefetch requests skip generation. Results are served directly at `/search` with `Cache-Control: no-store`.
+
+Click **Copy** to copy just the result. **Auto-copy** stores an opt-in preference in this browser. Clipboard access requires a secure context and can be blocked; the manual button remains available.
+
+### Date and time
+
+Type `now in iso` directly into the address bar. The preview shows the time when the browser requested suggestions. Pressing Enter or selecting the Chromium calculator suggestion asks `/search` for a fresh result.
+
+| Query | Result |
+| --- | --- |
+| `now in utc` | Current time as `HH:MM:SS UTC` |
+| `today in iso` | Current UTC date as `YYYY-MM-DD` |
+| `now in unix` or `now in unix ms` | Seconds or milliseconds since the Unix epoch |
+| `now in rfc2822` | Current date and time with offset `+0000` |
+| `1797795025 to iso` | `2026-12-20T19:30:25.000Z` |
+| `1797795025123 to iso` | `2026-12-20T19:30:25.123Z` |
+| `2026-12-20T19:30:25Z to unix` | `1797795025` |
+| `2026-12-20T19:30:25.123Z to unix ms` | `1797795025123` |
+
+Use `in` or `to`. Keywords ignore case and extra whitespace. `epoch` and `timestamp` are aliases for `unix`, including with `ms`. `iso8601`, `iso 8601` and `rfc 2822` also work.
+
+Numeric inputs must contain exactly 10 digits for seconds or 13 for milliseconds. ISO timestamps require `Z` or an explicit offset such as `-03:00`. All output uses UTC. For formats other than ISO, `today` means midnight UTC. Invalid dates and incomplete queries fall through to normal search.
+
 ### OpenSearch suggestions
 
-Browsers that discover [Rusty Duck via OpenSearch](https://search.luanroger.dev/opensearch.xml) can request suggestions from `GET /suggest?q=%21git`. The response is `[originalQuery, suggestions]`. The same `q` validation applies as for `/search`.
+Browsers that discover [Rusty Duck via OpenSearch](https://search.luanroger.dev/opensearch.xml) can request suggestions from `GET /suggest?q=%21git`. Responses start with `[originalQuery, suggestions]` and may include descriptions and browser metadata. The same `q` validation applies as for `/search`.
 
 - `!` returns a short list of popular bangs.
 - `!git` returns up to 10 matching triggers in lexicographic order, using the existing FST.
-- Plain text, unknown prefixes and bangs followed by whitespace return no suggestions.
+- Arithmetic and unit conversions return a [Fend](https://github.com/printfn/fend) preview. Chromium's `CALCULATOR` suggestion displays `= 5000 m` for `5 km to m` and submits the original expression. URL-encode literal `+` as `%2B`.
+- `:u` suggests `:uuid` without generating a UUID.
+- Plain text, unknown bangs, bangs followed by whitespace and invalid or over-budget calculations return no suggestions.
+
+Calculations use a fresh context per query, with no exchange-rate service, randomness or saved variables. The calculator accepts at most 256 bytes of input.
 
 When search suggestions are enabled, the browser may send **any partial query** before you press Enter. The Worker does not log these queries or forward them to search providers, and sends `Cache-Control: no-store`. To avoid sending partial queries, disable search suggestions in your browser or configure only the manual search URL above.
 
@@ -84,6 +116,7 @@ Wrangler serves the Worker at `http://localhost:8787` by default. Open `/` for t
 curl http://localhost:8787/system
 curl -i 'http://localhost:8787/suggest?q=%21git'
 curl -i 'http://localhost:8787/search?q=!g+rust+language'
+curl -G --data-urlencode 'q=2+2' http://localhost:8787/suggest
 ```
 
 Application messages written with `worker::console_log!` appear in the Wrangler terminal.
