@@ -71,7 +71,7 @@ fn suggestions(req: &Request, query: &str) -> Result<Response> {
             let (commands, descriptions) = action.suggestions();
             Response::from_json(&(query, commands, descriptions))
         }
-        Input::Calculation(value) => {
+        Input::Calculation(value) | Input::DateTime(value) => {
             let ua = req.headers().get("User-Agent")?.unwrap_or_default();
             calculation_preview(query, &value, &ua)
         }

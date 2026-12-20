@@ -1,13 +1,14 @@
 use crate::{
     actions::{self, Action},
     bang::{DEFAULT_BANG_SYMBOL, DEFAULT_BANG_TRIGGER, QUERY_PLACEHOLDER, get_bangs_fst},
-    calculator,
+    calculator, datetime,
 };
 use urlencoding::encode;
 
 pub(crate) enum Input<'a> {
     Bang,
     Search,
+    DateTime(String),
     Calculation(String),
     Action(Action<'a>),
 }
@@ -17,6 +18,8 @@ pub(crate) fn classify(query: &str) -> Input<'_> {
         Input::Bang
     } else if query.starts_with(':') {
         Input::Action(actions::parse(query))
+    } else if let Some(value) = datetime::evaluate(query) {
+        Input::DateTime(value)
     } else if let Some(value) = calculator::evaluate(query) {
         Input::Calculation(value)
     } else {
@@ -43,6 +46,7 @@ pub(crate) enum Resolution {
 pub(crate) fn resolve(query: &str, input: Input, intent: Intent) -> Resolution {
     match input {
         Input::Search | Input::Bang => Resolution::Destination(mount_url(parse(query))),
+        Input::DateTime(value) => Resolution::Value("Date & time", value),
         Input::Calculation(value) => Resolution::Value("Calculation", value),
         Input::Action(Action::Valid(cmd)) => match intent {
             Intent::Head => Resolution::Inspect,
