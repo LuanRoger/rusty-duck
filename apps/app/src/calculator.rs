@@ -4,7 +4,6 @@ use fend_core::{Context, Interrupt, evaluate_preview_with_interrupt};
 
 const MAX_BYTES: usize = 256;
 const MAX_DEPTH: usize = 16;
-// Cooperative only: the cost of work between Fend checks varies by operation.
 const MAX_CHECKS: usize = 2048;
 
 const CONSTANTS: &[&str] = &["pi", "π", "tau", "τ", "e", "phi"];
@@ -25,32 +24,23 @@ const BASE_NAMES: &[&str] = &[
 ];
 const BINARY_OPERATORS: &[char] = &['+', '-', '*', '/', '^', '×', '÷', '−'];
 const CONVERSIONS: &[&str] = &["to", "in", "as"];
-// Keep case significant (especially MB vs Mb). Fend validates dimensions.
 #[rustfmt::skip]
 const UNITS: &[&str] = &[
-    // Length
     "m", "mm", "cm", "dm", "km", "µm", "nm", "mi", "mile", "miles", "meter", "meters", "metre",
     "metres", "ft", "foot", "feet", "inch", "inches", "yd", "yard", "yards",
-    // Mass
     "g", "kg", "mg", "gram", "grams", "kilogram", "kilograms", "lb", "lbs", "pound", "pounds",
     "oz", "ounce", "ounces", "ton", "tons",
-    // Time
     "s", "ms", "min", "h", "hr", "second", "seconds", "minute", "minutes",
     "hour", "hours", "day", "days", "week", "weeks", "year", "years",
-    // Volume
     "L", "l", "ml", "mL", "liter", "liters", "litre", "litres", "gallon", "gallons", "gal",
     "cup", "cups", "pint", "pints",
-    // Temperature and angles
     "°C", "°F", "C", "F", "K", "celsius", "fahrenheit", "kelvin", "deg", "rad", "degrees", "radians",
-    // Storage
     "bit", "bits", "byte", "bytes", "b", "B", "kb", "kB", "KB", "Mb", "MB", "GB", "TB",
     "PB", "KiB", "MiB", "GiB", "TiB", "PiB",
-    // Speed, frequency, force, energy, power, electricity and pressure
     "mph", "kph", "kmh", "Hz", "kHz", "MHz", "GHz", "N", "J", "kJ", "cal", "kcal", "W",
     "kW", "kWh", "V", "A", "Pa", "kPa", "bar", "psi",
 ];
 
-// Interrupt requires Sync even when evaluating synchronously on one thread.
 struct Budget(AtomicUsize);
 
 impl Interrupt for Budget {
@@ -80,8 +70,6 @@ pub(crate) fn should_attempt(query: &str) -> bool {
     candidate.expression(0).is_some() && candidate.rest.is_empty() && candidate.has_operation
 }
 
-// Fend accepts implicit multiplication and can complete missing parentheses.
-// Consume only the supported subset, leaving precedence and evaluation to Fend.
 struct Candidate<'a> {
     rest: &'a str,
     has_operation: bool,

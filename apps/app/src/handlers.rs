@@ -79,7 +79,6 @@ fn suggestions(req: &Request, query: &str) -> Result<Response> {
 }
 
 fn calculation_preview(query: &str, value: &str, ua: &str) -> Result<Response> {
-    // Keep the original query selectable on browsers without Chromium metadata.
     if ua.contains("Firefox/") || ua.contains("Safari/") && !ua.contains("Chrome/") {
         return Response::from_json(&(query, [query], [value]));
     }

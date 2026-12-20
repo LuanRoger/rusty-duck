@@ -12,7 +12,7 @@ pub async fn route(req: Request, env: Env) -> Result<Response> {
                 _ => method_error(),
             };
         }
-        path if path.starts_with("/result-template") => return Response::error("Not found", 404),
+        path if path.starts_with("/result") => return Response::error("Not found", 404),
         "/suggest" => return get(req.method(), || suggest(&req)),
         _ => {}
     }

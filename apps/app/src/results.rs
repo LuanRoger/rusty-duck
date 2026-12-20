@@ -1,7 +1,7 @@
 use crate::resolver::Resolution;
 use worker::{Env, Response, Result};
 
-const TEMPLATE_URL: &str = "https://assets.local/result-template/";
+const TEMPLATE_URL: &str = "https://assets.local/result/";
 const UNAVAILABLE: &[u8] = b"Result unavailable";
 
 fn escape(text: &str) -> String {
@@ -12,7 +12,6 @@ fn escape(text: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-// Only split the original template; query text can itself contain slot names.
 fn fill(
     template: &str,
     title: &str,

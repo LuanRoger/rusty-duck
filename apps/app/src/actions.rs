@@ -18,7 +18,6 @@ static COMMANDS: &[Command] = &[Command {
     execute: uuid_v7,
 }];
 
-// Use fallible entropy so unavailable Web Crypto produces a controlled 500.
 fn uuid_v7() -> Option<String> {
     #[cfg(target_arch = "wasm32")]
     let millis = worker::Date::now().as_millis();
