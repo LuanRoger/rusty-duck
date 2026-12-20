@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base>
+    <meta slot="head" name="robots" content="noindex,nofollow" />
+    <main class="flex flex-col mx-auto w-fit">
+        <div class="flex flex-row gap-2 w-full items-center">
+            <h1 class="font-bold text-4xl">%%TITLE%%</h1>
+            <div class="badge badge-secondary">%%QUERY%%</div>
+        </div>
+        <p class="text-lg font-medium">%%MESSAGE%%</p>
+        %%BEGIN_VALUE%%
+        <section class="card border border-base-300 bg-base-200">
+            <div class="card-body gap-6">
+                <output
+                    id="result"
+                    class="select-all wrap-anywhere font-mono text-2xl font-semibold"
+                >
+                    %%VALUE%%
+                </output>
+                <div class="flex flex-wrap items-center gap-5">
+                    <button id="copy" class="btn btn-primary">
+                        Copy
+                    </button>
+                    <label class="flex cursor-pointer items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="auto-copy"
+                            class="toggle toggle-sm"
+                        />
+                        Auto-copy
+                    </label>
+                </div>
+                <p id="copy-status" role="status" class="empty:hidden"></p>
+            </div>
+        </section>
+        %%END_VALUE%%
+    </main>
+</Base>
+
+<script>
+    import { setupCopy } from "../lib/copy.mjs";
+    setupCopy(window);
+</script>
