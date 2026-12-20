@@ -512,6 +512,7 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 name = "rusty-duck"
 version = "1.0.0"
 dependencies = [
+ "chrono",
  "divan",
  "fend-core",
  "form_urlencoded",
