@@ -20,6 +20,7 @@ const { className } = Astro.props;
         <meta name="viewport" content="width=device-width" />
         <meta name="generator" content={Astro.generator} />
         <title>Rusty Duck</title>
+        <slot name="head" />
     </head>
     <body class:list={["antialiased font-sans", className]}>
         <NavBar />
