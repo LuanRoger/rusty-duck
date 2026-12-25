@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "turbo dev",
-    "build": "turbo build"
+    "build": "turbo build",
+    "test": "pnpm --recursive --if-present run test"
   },
   "devDependencies": {
     "turbo": "^2.11.13"
