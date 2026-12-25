@@ -5,12 +5,14 @@
 
 @font-face {
 	font-family: FunnelDisplay;
-	src: url("/fonts/FunnelDisplay.ttf");
+	src: url("../assets/fonts/FunnelDisplay.ttf") format("truetype");
+	font-display: swap;
 }
 
 @font-face {
 	font-family: FunnelSans;
-	src: url("/fonts/FunnelSans.ttf");
+	src: url("../assets/fonts/FunnelSans.ttf") format("truetype");
+	font-display: swap;
 }
 
 @theme {

@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -32,10 +34,21 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
           rustup default stable
+          rustup component add rustfmt clippy
           cargo install worker-build --version 0.9.0 --locked
+
+      - name: Check Worker
+        working-directory: apps/app
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
 
       - name: Build Worker and static assets
         run: pnpm build
+
+      - name: Test built assets and Worker
+        run: pnpm test
 
       - name: Validate Wrangler bundle
         run: pnpm --filter app run deploy --dry-run

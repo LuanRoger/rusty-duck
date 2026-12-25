@@ -5,7 +5,8 @@
   "scripts": {
     "build": "worker-build --release -- --locked",
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev --local"
+    "dev": "wrangler dev --local",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "wrangler": "^4.166.0"

@@ -48,7 +48,7 @@ import Base from "../layouts/Base.astro";
                         ></div>
                     </div>
                     <div
-                        id="bangs-item"
+                        data-trigger
                         class="badge badge-md badge-primary"
                     ></div>
                 </li>
@@ -89,7 +89,7 @@ import Base from "../layouts/Base.astro";
         const rows = matches.map(({ t, s, d }) => {
             const row = template.content.cloneNode(true) as DocumentFragment;
 
-            row.querySelector("#bangs-item")!.textContent = `!${t}`;
+            row.querySelector("[data-trigger]")!.textContent = `!${t}`;
             row.querySelector("[data-name]")!.textContent = s;
             row.querySelector("[data-domain]")!.textContent = d;
 
