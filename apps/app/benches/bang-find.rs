@@ -7,7 +7,7 @@ mod bang_find {
     use std::{collections::HashMap, hint::black_box, sync::OnceLock};
 
     use divan::Bencher;
-    use rusty_duck::bang::get_bangs_fst;
+    use rusty_duck::bangs::get_bangs_fst;
     use serde::Deserialize;
 
     const BANGS_JSON_FILE: &str = include_str!("../../../data/bangs.json");
