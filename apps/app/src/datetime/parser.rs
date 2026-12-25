@@ -1,17 +1,10 @@
-use chrono::{DateTime, Datelike, SecondsFormat, Timelike, Utc};
+use chrono::{DateTime, Datelike};
+
+use super::{DateTimeFormat, DateTimeQuery, DateTimeSource};
 
 const UNIX_DIGITS: usize = 10;
 const UNIX_MILLIS_DIGITS: usize = 13;
 const UNIX_ALIASES: &[&str] = &["unix", "epoch", "timestamp"];
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum DateTimeFormat {
-    Iso,
-    Unix,
-    UnixMillis,
-    Utc,
-    Rfc2822,
-}
 
 impl DateTimeFormat {
     fn parse(name: &str, suffix: Option<&str>) -> Option<Self> {
@@ -39,13 +32,6 @@ impl DateTimeFormat {
     }
 }
 
-#[derive(Debug)]
-enum DateTimeSource {
-    Now,
-    Today,
-    Instant(DateTime<Utc>),
-}
-
 impl DateTimeSource {
     fn parse(source: &str) -> Option<Self> {
         if source.eq_ignore_ascii_case("now") {
@@ -69,13 +55,14 @@ impl DateTimeSource {
     }
 }
 
-#[derive(Debug)]
-struct DateTimeQuery {
-    source: DateTimeSource,
-    format: DateTimeFormat,
-}
-
-fn parse(query: &str) -> Option<DateTimeQuery> {
+pub(super) fn parse(query: &str) -> Option<DateTimeQuery> {
+    let query = query.trim_start();
+    if !matches!(
+        query.as_bytes().first()?,
+        b'0'..=b'9' | b'n' | b'N' | b't' | b'T'
+    ) {
+        return None;
+    }
     let mut words = query.split_whitespace();
     let source = words.next()?;
     let operator = words.next()?;
@@ -92,49 +79,9 @@ fn parse(query: &str) -> Option<DateTimeQuery> {
     })
 }
 
-fn resolve(query: DateTimeQuery, now: impl FnOnce() -> Option<DateTime<Utc>>) -> Option<String> {
-    let instant = match query.source {
-        DateTimeSource::Instant(instant) => instant,
-        DateTimeSource::Now => now()?,
-        DateTimeSource::Today => {
-            let date = now()?.date_naive();
-            if query.format == DateTimeFormat::Iso {
-                return Some(date.to_string());
-            }
-            date.and_hms_opt(0, 0, 0)?.and_utc()
-        }
-    };
-    Some(match query.format {
-        DateTimeFormat::Iso => instant.to_rfc3339_opts(SecondsFormat::Millis, true),
-        DateTimeFormat::Unix => instant.timestamp().to_string(),
-        DateTimeFormat::UnixMillis => instant.timestamp_millis().to_string(),
-        DateTimeFormat::Utc => format!(
-            "{:02}:{:02}:{:02} UTC",
-            instant.hour(),
-            instant.minute(),
-            instant.second()
-        ),
-        DateTimeFormat::Rfc2822 => instant.to_rfc2822(),
-    })
-}
-
-fn now() -> Option<DateTime<Utc>> {
-    #[cfg(target_arch = "wasm32")]
-    let millis = worker::js_sys::Date::now() as i64;
-    #[cfg(not(target_arch = "wasm32"))]
-    let millis = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .ok()?
-        .as_millis() as i64;
-    DateTime::from_timestamp_millis(millis)
-}
-
-pub(crate) fn evaluate(query: &str) -> Option<String> {
-    resolve(parse(query)?, now)
-}
-
 #[cfg(test)]
 mod tests {
+    use super::super::format::resolve;
     use super::*;
 
     const FIXED_MILLIS: i64 = 1_797_795_025_123;
