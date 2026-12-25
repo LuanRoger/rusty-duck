@@ -9,6 +9,10 @@ use std::{
 use fst::MapBuilder;
 use serde::Deserialize;
 
+#[path = "src/bangs/entry.rs"]
+mod bang_entry;
+use bang_entry::{LENGTH_SHIFT, OFFSET_SHIFT, QUERY_PLACEHOLDER};
+
 const BANGS_JSON_FILE: &str = "../../data/bangs.json";
 const BANGS_FST_FILE: &str = "bangs.fst";
 const URLS_BIN_FILE: &str = "urls.txt";
@@ -19,8 +23,18 @@ pub struct Bang {
     u: String,
 }
 
+fn pack(offset: usize, url: &str) -> u64 {
+    let offset = u32::try_from(offset).expect("Bang URL data exceeds 4 GiB");
+    let length = u16::try_from(url.len()).expect("Bang URL exceeds 65535 bytes");
+    let placeholder = url.find(QUERY_PLACEHOLDER).map_or(u16::MAX, |i| i as u16);
+    (u64::from(offset) << OFFSET_SHIFT)
+        | (u64::from(length) << LENGTH_SHIFT)
+        | u64::from(placeholder)
+}
+
 fn main() {
     println!("cargo:rerun-if-changed={BANGS_JSON_FILE}");
+    println!("cargo:rerun-if-changed=src/bangs/entry.rs");
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR needs to be available"));
     let bangs_json_raw = fs::read_to_string(BANGS_JSON_FILE)
@@ -38,21 +52,20 @@ fn main() {
     let mut builder =
         MapBuilder::new(bangs_file_writer).expect("Was not possible to create the FST builder");
     let mut urls = Vec::new();
-    let mut url_offsets = HashMap::new();
+    let mut entries = HashMap::new();
 
     for bang in &bangs {
-        let bytes = bang.u.as_bytes();
-        let length = bytes.len();
-
-        assert!(length <= u16::MAX as usize);
-
-        let offset = *url_offsets.entry(bang.u.as_str()).or_insert_with(|| {
-            let offset = urls.len();
-            urls.extend_from_slice(bytes);
-            offset
+        assert!(
+            !bang.t.is_empty() && !bang.t.contains(char::is_whitespace),
+            "Invalid bang trigger: {:?}",
+            bang.t
+        );
+        assert!(!bang.u.is_empty(), "Empty destination for !{}", bang.t);
+        let packed = *entries.entry(bang.u.as_str()).or_insert_with(|| {
+            let packed = pack(urls.len(), &bang.u);
+            urls.extend_from_slice(bang.u.as_bytes());
+            packed
         });
-
-        let packed = (offset as u64) << 16 | length as u64;
 
         builder
             .insert(&bang.t, packed)
