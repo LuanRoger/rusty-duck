@@ -1,19 +1,14 @@
 // @ts-check
 import { defineConfig, svgoOptimizer } from 'astro/config';
-import { fileURLToPath } from 'node:url';
-
 import tailwindcss from '@tailwindcss/vite';
+import { bangIndex } from './plugins/bang-index.mjs';
+import { validateResultTemplate } from './plugins/result-template.mjs';
 
 export default defineConfig({
+  integrations: [validateResultTemplate],
   vite: {
-    plugins: [tailwindcss()],
-    resolve: {
-      alias: {
-        "@data": fileURLToPath(
-          new URL("../../data", import.meta.url)
-        ),
-      },
-    },
+    plugins: [tailwindcss(), bangIndex()],
+    worker: { plugins: () => [bangIndex()] },
   },
   experimental: {
     svgOptimizer: svgoOptimizer()

@@ -1,2 +1,5 @@
 /opensearch.xml
   Content-Type: application/opensearchdescription+xml
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
