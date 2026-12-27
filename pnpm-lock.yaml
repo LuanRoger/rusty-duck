@@ -178,6 +178,9 @@ importers:
       turbo:
         specifier: ^2.11.13
         version: 2.11.13
+      varlock:
+        specifier: ^1.26.0
+        version: 1.26.0
 
   apps/app:
     dependencies:
@@ -200,9 +203,15 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
     devDependencies:
+      '@varlock/astro-integration':
+        specifier: ^1.4.7
+        version: 1.4.7(astro@7.4.13(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(varlock@1.26.0)
       daisyui:
         specifier: ^5.8.1
         version: 5.8.2
+      varlock:
+        specifier: ^1.26.0
+        version: 1.26.0
 
 packages:
 
@@ -1240,6 +1249,35 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
+  '@varlock/astro-integration@1.4.7':
+    resolution: {integrity: sha512-eBZnOlxW9kcWHmE3Yl6anc7zgW7kcH77+MsnYeyqWuxhgi/Q73Nxv6psgOo/ea/9CTR2gEzrjyPFsu1k5QcpoA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@varlock/cloudflare-integration': ^1.6.5
+      astro: '>=4'
+      varlock: ^1.26.0
+    peerDependenciesMeta:
+      '@varlock/cloudflare-integration':
+        optional: true
+
+  '@varlock/native-helper-darwin@1.24.1':
+    resolution: {integrity: sha512-0Xuil7/3Zbv8ZoC0QsUIbQY0oO5LqBggAqq+6ElC9rzQT0yevpTCxhoQYkCRiFlOvaWBegu99wBYTOc4kyDf+Q==}
+    os: [darwin]
+
+  '@varlock/native-helper-linux-arm64@1.24.0':
+    resolution: {integrity: sha512-o2cMTiRtFNMNijxQxb8I7L6aQnEOTxB4QKYIZKAqbjoUCAFhStCwl1n2hj1J/rvCegSSaJT040T7r4culNZEqg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@varlock/native-helper-linux-x64@1.24.0':
+    resolution: {integrity: sha512-gToIgVYiYBf5rEdgM2nUV+r/5pPdQWZu6/GW4uZQqYQ0ApRL3ZTPXF2D9FWnDXDhI5CyXnckxokzP5azcSRDBA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@varlock/native-helper-win32-x64@1.24.0':
+    resolution: {integrity: sha512-qudkH54KfX8dBmsQyAlC8BYlPwrxF0Drg6q4MHHVC7l7taTClYNqf6M6xRdIoNynyPDKTTPNjpOvoHwvRanEpg==}
+    os: [win32, linux]
+
   abort-controller@3.0.0:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
@@ -2069,6 +2107,11 @@ packages:
         optional: true
       uploadthing:
         optional: true
+
+  varlock@1.26.0:
+    resolution: {integrity: sha512-7psnqkd8jA/t86LVwEkd6NJcO8XZbpValZwqC5NdM1Ue8q1z9UCHvPPFnq+OZN+5QqyVwsOFuhkTyAHB5EY/vQ==}
+    engines: {bun: '>=1.3.3', node: '>=22.3.0'}
+    hasBin: true
 
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
@@ -2966,6 +3009,23 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
+  '@varlock/astro-integration@1.4.7(astro@7.4.13(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(varlock@1.26.0)':
+    dependencies:
+      astro: 7.4.13(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      varlock: 1.26.0
+
+  '@varlock/native-helper-darwin@1.24.1':
+    optional: true
+
+  '@varlock/native-helper-linux-arm64@1.24.0':
+    optional: true
+
+  '@varlock/native-helper-linux-x64@1.24.0':
+    optional: true
+
+  '@varlock/native-helper-win32-x64@1.24.0':
+    optional: true
+
   abort-controller@3.0.0:
     dependencies:
       event-target-shim: 5.0.1
@@ -3860,6 +3920,13 @@ snapshots:
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
+
+  varlock@1.26.0:
+    optionalDependencies:
+      '@varlock/native-helper-darwin': 1.24.1
+      '@varlock/native-helper-linux-arm64': 1.24.0
+      '@varlock/native-helper-linux-x64': 1.24.0
+      '@varlock/native-helper-win32-x64': 1.24.0
 
   verkit@0.5.0: {}
 

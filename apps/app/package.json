@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "worker-build --release -- --locked",
-    "deploy": "wrangler deploy",
+    "deploy": "varlock run -- wrangler deploy",
     "dev": "wrangler dev --local",
     "test": "node --test tests/*.test.mjs"
   },
