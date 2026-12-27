@@ -1,23 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
+import List from "../components/List.astro";
 import { COMMANDS } from "../lib/constants";
+
+const items = COMMANDS.map(({ name, description, trigger }) => ({
+    title: name,
+    description,
+    trailing: trigger,
+}));
 ---
 
 <Base>
     <main class="flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 sm:gap-6 lg:px-0">
         <h1 class="text-2xl font-bold">Commands</h1>
-        <ul class="list rounded-box bg-base-100">
-            {COMMANDS.map(({ name, description, trigger }) => (
-                <li class="list-row flex justify-between items-center gap-3 p-3 sm:gap-4 sm:p-4">
-                    <div class="min-w-0">
-                        <div class="font-semibold">{name}</div>
-                        <div class="text-sm text-base-content/70">
-                            {description}
-                        </div>
-                    </div>
-                    <code class="badge badge-md badge-primary">{trigger}</code>
-                </li>
-            ))}
-        </ul>
+        <List items={items} />
     </main>
 </Base>
