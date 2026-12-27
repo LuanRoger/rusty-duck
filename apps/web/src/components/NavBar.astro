@@ -1,9 +1,9 @@
 ---
 const { pathname } = Astro.url;
-const [, path] = pathname.split("/");
-const isBangs = path === "bangs";
-const isCommands = path === "commands";
-const isSearch = !isBangs && !isCommands;
+const path = pathname.endsWith("/") ? pathname : `${pathname}/`;
+const isSearch = path === "/";
+const isBangs = path === "/bangs/";
+const isCommands = path === "/commands/";
 ---
 
 <nav

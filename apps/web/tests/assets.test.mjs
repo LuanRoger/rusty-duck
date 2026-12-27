@@ -14,6 +14,18 @@ test("bangs worker size", async () => {
     assert.ok(size <= MAX_WORKER_GZIP, `Bangs worker: ${size} gzip bytes`);
 });
 
+test("only pages linked in the navbar have an active tab", async () => {
+    for (const [page, activeTab] of [["", "search"], ["bangs/", "bangs"], ["commands/", "commands"], ["result/", null]]) {
+        const html = await readFile(new URL(`../dist/${page}index.html`, import.meta.url), "utf8");
+        for (const tab of ["search", "bangs", "commands"]) {
+            const link = html.match(new RegExp(`<a\\b[^>]*\\bid="${tab}-tab"[^>]*>`))?.[0];
+            assert.ok(link, `Missing ${tab} tab on /${page}`);
+            assert.equal(/\btab-active\b/.test(link), tab === activeTab, `Active ${tab} tab on /${page}`);
+            assert.equal(link.includes('aria-current="page"'), tab === activeTab, `Current ${tab} tab on /${page}`);
+        }
+    }
+});
+
 test("precomputed index preserves every row and Fuse ranking", async t => {
     const all = JSON.parse(await readFile("../../data/bangs.json", "utf8"));
     const compact = all.map(({ t, s, d }) => ({ t, s, d }));
