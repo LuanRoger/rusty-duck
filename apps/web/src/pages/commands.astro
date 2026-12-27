@@ -1,12 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import List from "../components/List.astro";
-import { COMMANDS } from "../lib/constants";
+import { COMMAND_PREFIX, COMMANDS } from "../lib/constants";
 
 const items = COMMANDS.map(({ name, description, trigger }) => ({
     title: name,
     description,
-    trailing: trigger,
+    trailing: `${COMMAND_PREFIX}${trigger}`,
 }));
 ---
 
