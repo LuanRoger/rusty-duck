@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import type { SearchCTAProps as Props } from "../types/search-cta";
 import Wordmark from "../assets/icons/rusty-duck-wordmark.svg";
 import Search from "../components/Search.astro";
+import SearchSuggestions from "../components/SearchSuggestions.astro";
 import ExternalLinkIcon from "../assets/icons/external-link.svg";
 
 const { className } = Astro.props;
@@ -17,7 +18,7 @@ const { className } = Astro.props;
     >
         <Wordmark class="h-auto w-full" />
         <Search />
-
+        <SearchSuggestions />
         <a
             href="https://github.com/LuanRoger/rusty-duck#browser-setup"
             class="inline-flex gap-1 items-center underline text-base-content/70"
