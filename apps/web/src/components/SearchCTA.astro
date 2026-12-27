@@ -1,16 +1,30 @@
 ---
 import type { SearchCTAProps as Props } from "../types/search-cta";
-import wordmark from "../../../../assets/rusty-duck-wordmark.svg?url";
+import Wordmark from "../assets/icons/rusty-duck-wordmark.svg";
 import Search from "./Search.astro";
+import ExternalLink from "../assets/icons/external-link.svg";
+
+const suggestions = ["!gh rust", "100km to miles", "now in iso", ":uuid"];
 
 const { className } = Astro.props;
 ---
 
 <main
-    class:list={["flex flex-col items-center justify-center gap-4", className]}
+    class:list={["flex flex-col items-center justify-center gap-7", className]}
 >
-    <h1>
-        <img src={wordmark} alt="Rusty Duck" width="219" height="40" class="h-auto w-64 max-w-full sm:w-80 md:w-96" />
-    </h1>
+    <Wordmark width="1000px" />
     <Search />
+    <div class="flex flex-row flex-wrap gap-2">
+        {suggestions.map((suggestion) => (
+            <button class="badge badge-soft badge-accent badge-lg hover:scale-105 transition-transform">
+                {suggestion}
+            </button>
+        ))}
+    </div>
+    <a
+        href="https://github.com/LuanRoger/rusty-duck#try-it-out"
+        class="inline-flex gap-1 items-center underline text-base-content/70"
+    >
+        Add to your browser <ExternalLink />{" "}
+    </a>
 </main>

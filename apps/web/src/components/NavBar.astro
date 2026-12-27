@@ -1,9 +1,15 @@
 ---
+import SearchIcon from "../assets/icons/search.svg";
+import ZapIcon from "../assets/icons/zap.svg";
+import TerminalIcon from "../assets/icons/terminal.svg";
+
 const { pathname } = Astro.url;
 const path = pathname.endsWith("/") ? pathname : `${pathname}/`;
 const isSearch = path === "/";
 const isBangs = path === "/bangs/";
 const isCommands = path === "/commands/";
+
+const commonClasses = "tab inline-flex items-center gap-1";
 ---
 
 <nav
@@ -12,26 +18,26 @@ const isCommands = path === "/commands/";
 >
     <a
         href="/"
-        class:list={["tab", { "tab-active": isSearch }]}
+        class:list={[commonClasses, { "tab-active": isSearch }]}
         aria-current={isSearch ? "page" : undefined}
         id="search-tab"
     >
-        Search
+        <SearchIcon /> Search
     </a>
     <a
         href="/bangs/"
-        class:list={["tab", { "tab-active": isBangs }]}
+        class:list={[commonClasses, { "tab-active": isBangs }]}
         aria-current={isBangs ? "page" : undefined}
         id="bangs-tab"
     >
-        Bangs
+        <ZapIcon /> Bangs
     </a>
     <a
         href="/commands/"
-        class:list={["tab", { "tab-active": isCommands }]}
+        class:list={[commonClasses, { "tab-active": isCommands }]}
         aria-current={isCommands ? "page" : undefined}
         id="commands-tab"
     >
-        Commands
+        <TerminalIcon /> Commands
     </a>
 </nav>

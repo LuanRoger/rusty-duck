@@ -1,8 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import SearchCTA from "../components/SearchCTA.astro";
+import Heart from "../assets/icons/heart.svg";
 ---
 
 <Base>
     <SearchCTA className="w-full flex-1 px-4 py-6 sm:px-0" />
+    <span class="text-sm text-base-content/70 gap-1 inline-flex items-center">
+        Powered by Rust • Made by Luan Roger with <Heart />
+    </span>
 </Base>
