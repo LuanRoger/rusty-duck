@@ -1,10 +1,12 @@
 ---
 import SearchIcon from "../assets/icons/search.svg";
 import Base from "../layouts/Base.astro";
+import List from "../components/List.astro";
 ---
 
 <Base>
     <main class="flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 sm:gap-6 lg:px-0">
+        <h1 class="text-2xl font-bold">Bangs</h1>
         <div class="sticky top-2 bg-base-100 z-10">
             <label class="input w-full text-base sm:input-lg">
                 <SearchIcon
@@ -27,17 +29,21 @@ import Base from "../layouts/Base.astro";
         </div>
 
         <section aria-label="Bangs" class="flex flex-col gap-2">
+            <div
+                id="bang-loading"
+                class="flex flex-row gap-2 justify-center items-center"
+            >
+                <span role="status" class="text-base-content">
+                    Loading bangs…
+                </span>
+                <span class="loading loading-spinner"></span>
+            </div>
             <span
                 id="bang-count"
                 role="status"
-                class="text-sm text-base-content self-end"
-            >
-                Loading bangs…
-            </span>
-            <ul
-                id="bang-results"
-                class="list rounded-box bg-base-100 shadow-sm"
-            ></ul>
+                class="text-sm text-base-content/70 self-end"
+            ></span>
+            <List id="bang-results" />
             <template id="bang-row">
                 <li class="list-row flex justify-between items-center gap-3 p-3 wrap-anywhere sm:gap-4 sm:p-4">
                     <div class="min-w-0">
@@ -78,6 +84,7 @@ import Base from "../layouts/Base.astro";
     const input = document.querySelector<HTMLInputElement>("#bang-search")!;
     const results = document.getElementById("bang-results")!;
     const count = document.getElementById("bang-count")!;
+    const loading = document.getElementById("bang-loading")!;
     const empty = document.getElementById("bang-empty")!;
     const template = document.querySelector<HTMLTemplateElement>("#bang-row")!;
     const worker = new BangWorker();
@@ -100,11 +107,16 @@ import Base from "../layouts/Base.astro";
         count.textContent = hasMore
             ? `Showing first ${rows.length} results`
             : `${rows.length} ${rows.length === 1 ? "result" : "results"}`;
-        empty.hidden = rows.length !== 0;
+
+        const hide = rows.length !== 0;
+        empty.hidden = hide;
+        loading.hidden = hide;
     };
 
     worker.onerror = () => {
         count.textContent = "Could not load bangs. Reload to retry.";
+
+        loading.hidden = true;
         input.disabled = true;
     };
 

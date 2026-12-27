@@ -1,7 +1,9 @@
 ---
 const { pathname } = Astro.url;
-const [, path] = pathname.split("/");
-const isBangs = path === "bangs";
+const path = pathname.endsWith("/") ? pathname : `${pathname}/`;
+const isSearch = path === "/";
+const isBangs = path === "/bangs/";
+const isCommands = path === "/commands/";
 ---
 
 <nav
@@ -10,8 +12,8 @@ const isBangs = path === "bangs";
 >
     <a
         href="/"
-        class:list={["tab", { "tab-active": !isBangs }]}
-        aria-current={!isBangs ? "page" : undefined}
+        class:list={["tab", { "tab-active": isSearch }]}
+        aria-current={isSearch ? "page" : undefined}
         id="search-tab"
     >
         Search
@@ -23,5 +25,13 @@ const isBangs = path === "bangs";
         id="bangs-tab"
     >
         Bangs
+    </a>
+    <a
+        href="/commands/"
+        class:list={["tab", { "tab-active": isCommands }]}
+        aria-current={isCommands ? "page" : undefined}
+        id="commands-tab"
+    >
+        Commands
     </a>
 </nav>
