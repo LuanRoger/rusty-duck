@@ -1,4 +1,4 @@
-# Rusty Duck
+<h1 align="center"><img alt="Rusty Duck" src="assets/rusty-duck-wordmark.svg" width="400"></h1>
 
 Search a specific site, convert units, check a timestamp, or generate a UUID from your address bar. Rusty Duck sends ordinary searches to Google and handles calculations and commands directly.
 
