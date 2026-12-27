@@ -1,0 +1,47 @@
+---
+import CheckIcon from "../assets/icons/check.svg";
+import CopyIcon from "../assets/icons/copy.svg";
+
+interface Props {
+    id?: string;
+    title: string;
+    description?: string;
+    trailing?: string;
+    canCopy?: boolean;
+}
+
+const { id, title, description, trailing, canCopy } = Astro.props;
+---
+
+<li
+    id={id}
+    class="list-row flex justify-between items-center gap-3 p-3 wrap-anywhere sm:gap-4 sm:p-4"
+>
+    <div class="min-w-0">
+        <h2 data-list-title>{title}</h2>
+        {description !== undefined && (
+            <div data-list-description class="text-sm text-base-content/70">
+                {description}
+            </div>
+        )}
+    </div>
+    {trailing !== undefined &&
+        (canCopy ? (
+            <button
+                type="button"
+                data-copy-badge
+                class="group badge badge-md badge-primary cursor-pointer"
+            >
+                <code data-list-trailing>{trailing}</code>
+                <span class="sr-only">Copy </span>
+                <span class="inline-grid" aria-hidden="true">
+                    <CopyIcon class="col-start-1 row-start-1 motion-safe:transition group-data-copied:scale-75 group-data-copied:opacity-0" />
+                    <CheckIcon class="col-start-1 row-start-1 scale-75 opacity-0 motion-safe:transition group-data-copied:scale-100 group-data-copied:opacity-100" />
+                </span>
+            </button>
+        ) : (
+            <code data-list-trailing class="badge badge-md badge-primary">
+                {trailing}
+            </code>
+        ))}
+</li>

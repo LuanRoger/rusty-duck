@@ -1,0 +1,16 @@
+---
+const suggestions = ["!gh rust", "100km to miles", "now in iso", ":uuid"];
+---
+
+<div class="flex flex-row flex-wrap gap-2">
+    {suggestions.map((suggestion) => (
+        <button
+            type="button"
+            data-search-suggestion
+            value={suggestion}
+            class="badge badge-soft badge-accent badge-lg cursor-pointer transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+        >
+            {suggestion}
+        </button>
+    ))}
+</div>

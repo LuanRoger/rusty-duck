@@ -1,12 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import Heart from "../assets/icons/heart.svg";
 import type { SearchCTAProps as Props } from "../types/search-cta";
 import Wordmark from "../assets/icons/rusty-duck-wordmark.svg";
 import Search from "../components/Search.astro";
-import ExternalLink from "../assets/icons/external-link.svg";
-
-const suggestions = ["!gh rust", "100km to miles", "now in iso", ":uuid"];
+import ExternalLinkIcon from "../assets/icons/external-link.svg";
 
 const { className } = Astro.props;
 ---
@@ -20,23 +17,12 @@ const { className } = Astro.props;
     >
         <Wordmark class="h-auto w-full" />
         <Search />
-        <div class="flex flex-row flex-wrap gap-2">
-            {suggestions.map((suggestion) => (
-                <button
-                    type="button"
-                    data-search-suggestion
-                    value={suggestion}
-                    class="badge badge-soft badge-accent badge-lg hover:scale-105 transition-transform"
-                >
-                    {suggestion}
-                </button>
-            ))}
-        </div>
+
         <a
-            href="https://github.com/LuanRoger/rusty-duck#try-it-out"
+            href="https://github.com/LuanRoger/rusty-duck#browser-setup"
             class="inline-flex gap-1 items-center underline text-base-content/70"
         >
-            Add to your browser <ExternalLink />{" "}
+            Add to your browser <ExternalLinkIcon />{" "}
         </a>
     </main>
 
