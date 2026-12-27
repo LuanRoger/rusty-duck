@@ -1,2 +1,8 @@
 node_modules/
 .turbo/
+
+.env
+.env.*
+!.env.schema
+.dev.vars
+.dev.vars.*

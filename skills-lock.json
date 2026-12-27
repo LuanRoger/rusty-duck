@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "varlock": {
+      "commit": "19073f6becd25a7395dcd83a295b1f7a84980aa6",
+      "computedHash": "4f3e6c5a0d14b423e905561020a9dcfa77cfe8b645fe448b6edcdb1681b42949",
+      "skillPath": "skills/varlock/SKILL.md",
+      "source": "dmno-dev/varlock",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

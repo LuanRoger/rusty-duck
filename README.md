@@ -128,11 +128,25 @@ curl -i 'http://localhost:8787/search?q=!g+rust+language'
 curl -G --data-urlencode 'q=2+2' http://localhost:8787/suggest
 ```
 
+### Environment configuration
+
+The root `.env.schema` defines `APP_ENV` (`development`, `test`, or `production`). Both packages import that definition and own their package-specific variables. Set `APP_ENV` in the shell to select the same environment across packages. Put local overrides in that package's gitignored `.env.local`. The Astro integration loads the web schema automatically; mark values `@public` only if they can be shipped to the browser.
+
+Use Varlock's redacted output when checking configuration in OpenCode or other agents:
+
+```sh
+pnpm exec varlock load --agent
+pnpm --filter web exec varlock load --agent
+pnpm --filter app exec varlock load --agent
+```
+
 ## Deployment
 
 The [GitHub Actions workflow](.github/workflows/deploy.yml) checks Rust, builds both workspaces, tests the generated assets and Worker, and validates the Wrangler bundle on pull requests and pushes to `main`. Successful pushes to `main` deploy the Worker and static assets together.
 
 Configure `CLOUDFLARE_API_TOKEN` as a GitHub Actions secret and `CLOUDFLARE_ACCOUNT_ID` as a GitHub Actions repository variable. Scope the token to the target Cloudflare account with **Workers Scripts: Edit** permission.
+
+For a local deploy with an API token, set the two credentials in `apps/app/.env.local` or supply them through the shell. Use [Varlock local encryption](https://varlock.dev/guides/local-encryption/) if storing the token in that file. After `pnpm build`, run `APP_ENV=production pnpm --filter app run deploy` to require both credentials before starting Wrangler. `pnpm --filter app run deploy --dry-run` checks the bundle without deployment credentials.
 
 For a self-hosted instance, update the search and suggestion URLs in [`opensearch.xml`](apps/web/public/opensearch.xml) to point to your domain before building.
 

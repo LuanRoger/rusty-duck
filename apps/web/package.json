@@ -17,6 +17,8 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "daisyui": "^5.8.1"
+    "@varlock/astro-integration": "^1.4.7",
+    "daisyui": "^5.8.1",
+    "varlock": "^1.26.0"
   }
 }
