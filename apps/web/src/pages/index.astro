@@ -1,11 +1,59 @@
 ---
 import Base from "../layouts/Base.astro";
-import SearchCTA from "../components/SearchCTA.astro";
 import Heart from "../assets/icons/heart.svg";
+import type { SearchCTAProps as Props } from "../types/search-cta";
+import Wordmark from "../assets/icons/rusty-duck-wordmark.svg";
+import Search from "../components/Search.astro";
+import ExternalLink from "../assets/icons/external-link.svg";
+
+const suggestions = ["!gh rust", "100km to miles", "now in iso", ":uuid"];
+
+const { className } = Astro.props;
 ---
 
 <Base>
-    <SearchCTA className="w-full flex-1 px-4 py-6 sm:px-0" />
+    <main
+        class:list={[
+            "flex flex-col items-center justify-center gap-7 my-auto",
+            className,
+        ]}
+    >
+        <Wordmark width="1000px" />
+        <Search />
+        <div class="flex flex-row flex-wrap gap-2">
+            {suggestions.map((suggestion) => (
+                <button
+                    type="button"
+                    data-search-suggestion
+                    value={suggestion}
+                    class="badge badge-soft badge-accent badge-lg hover:scale-105 transition-transform"
+                >
+                    {suggestion}
+                </button>
+            ))}
+        </div>
+        <a
+            href="https://github.com/LuanRoger/rusty-duck#try-it-out"
+            class="inline-flex gap-1 items-center underline text-base-content/70"
+        >
+            Add to your browser <ExternalLink />{" "}
+        </a>
+    </main>
+
+    <script>
+        const input = document.querySelector<HTMLInputElement>("#search-input");
+
+        if (input) {
+            for (const button of document.querySelectorAll<HTMLButtonElement>(
+                "[data-search-suggestion]",
+            )) {
+                button.addEventListener("click", () => {
+                    input.value = button.value;
+                    input.focus();
+                });
+            }
+        }
+    </script>
     <span class="text-sm text-base-content/70 gap-1 inline-flex items-center">
         Powered by Rust • Made by Luan Roger with <Heart />
     </span>
