@@ -1,11 +1,12 @@
-export function setupCopy(win) {
+export function setupCopy(win: Window) {
     const doc = win.document;
     const value = doc.getElementById("result")?.textContent;
     if (!value) return;
 
-    const button = doc.getElementById("copy");
-    const preference = doc.getElementById("auto-copy");
+    const button = doc.getElementById("copy") as HTMLButtonElement | null;
+    const preference = doc.getElementById("auto-copy") as HTMLInputElement | null;
     const status = doc.getElementById("copy-status");
+    if (!button || !preference || !status) return;
     const key = "rusty-duck:auto-copy";
 
     try {
@@ -40,7 +41,8 @@ export function setupCopy(win) {
     }
 
     button.addEventListener("click", copy);
-    if (!preference.checked || win.performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+    const navigation = win.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (!preference.checked || navigation?.type === "back_forward") return;
     function onFocus() {
         if (!attempted && preference.checked && doc.visibilityState === "visible" && doc.hasFocus()) {
             void copy();
