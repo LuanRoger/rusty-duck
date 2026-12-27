@@ -2,7 +2,7 @@
 import type { BaseLayoutProps as Props } from "../types/base-layout";
 import LinksSection from "../components/LinksSection.astro";
 import NavBar from "../components/NavBar.astro";
-import sansFont from "../assets/fonts/FunnelSans.ttf?url";
+import { Font } from "astro:assets";
 import "../styles/global.css";
 
 const { className } = Astro.props;
@@ -11,7 +11,9 @@ const { className } = Astro.props;
 <html lang="en" data-theme="retro">
     <head>
         <meta charset="utf-8" />
-        <link rel="preload" href={sansFont} as="font" type="font/ttf" crossorigin="anonymous" />
+        <Font cssVariable="--font-pixelify" />
+        <Font cssVariable="--font-space" />
+        <Font cssVariable="--font-geist-mono" />
         <link rel="icon" href="/favicon.ico" />
         <link
             rel="search"
@@ -24,7 +26,12 @@ const { className } = Astro.props;
         <title>Rusty Duck</title>
         <slot name="head" />
     </head>
-    <body class:list={["flex min-h-dvh flex-col items-center font-sans antialiased", className]}>
+    <body
+        class:list={[
+            "flex min-h-dvh flex-col items-center antialiased",
+            className,
+        ]}
+    >
         <NavBar />
         <LinksSection />
         <slot />

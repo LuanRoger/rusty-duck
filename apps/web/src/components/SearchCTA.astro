@@ -1,5 +1,6 @@
 ---
 import type { SearchCTAProps as Props } from "../types/search-cta";
+import wordmark from "../../../../assets/rusty-duck-wordmark.svg?url";
 import Search from "./Search.astro";
 
 const { className } = Astro.props;
@@ -8,8 +9,8 @@ const { className } = Astro.props;
 <main
     class:list={["flex flex-col items-center justify-center gap-4", className]}
 >
-    <h1 class="text-center font-display text-5xl font-bold tracking-wide opacity-80 sm:text-6xl md:text-7xl">
-        Rusty Duck
+    <h1>
+        <img src={wordmark} alt="Rusty Duck" width="219" height="40" class="h-auto w-64 max-w-full sm:w-80 md:w-96" />
     </h1>
     <Search />
 </main>

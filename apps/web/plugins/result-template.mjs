@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-const SLOTS = ["TITLE", "QUERY", "MESSAGE", "BEGIN_VALUE", "VALUE", "END_VALUE"];
+const SLOTS = ["TITLE", "QUERY", "MESSAGE", "BEGIN_VALUE", "RESULT_KIND", "VALUE", "END_VALUE"];
 
 export const validateResultTemplate = {
     name: "rusty-duck:result-template",

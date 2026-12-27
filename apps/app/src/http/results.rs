@@ -30,6 +30,7 @@ struct ResultTemplate {
     before_query: Box<str>,
     before_message: Box<str>,
     before_controls: Box<str>,
+    before_kind: Box<str>,
     before_value: Box<str>,
     after_value: Box<str>,
     tail: Box<str>,
@@ -41,6 +42,7 @@ impl ResultTemplate {
         let (before_query, rest) = rest.split_once("%%QUERY%%")?;
         let (before_message, rest) = rest.split_once("%%MESSAGE%%")?;
         let (before_controls, rest) = rest.split_once("%%BEGIN_VALUE%%")?;
+        let (before_kind, rest) = rest.split_once("%%RESULT_KIND%%")?;
         let (before_value, rest) = rest.split_once("%%VALUE%%")?;
         let (after_value, tail) = rest.split_once("%%END_VALUE%%")?;
         Some(Self {
@@ -49,15 +51,25 @@ impl ResultTemplate {
             before_query: before_query.into(),
             before_message: before_message.into(),
             before_controls: before_controls.into(),
+            before_kind: before_kind.into(),
             before_value: before_value.into(),
             after_value: after_value.into(),
             tail: tail.into(),
         })
     }
 
-    fn render(&self, title: &str, query: &str, value: Option<&str>, message: &str) -> String {
+    fn render(
+        &self,
+        title: &str,
+        query: &str,
+        result: Option<(&str, &str)>,
+        message: &str,
+    ) -> String {
         let mut html = String::with_capacity(
-            self.size + query.len() + value.map_or(0, str::len) + message.len(),
+            self.size
+                + query.len()
+                + result.map_or(0, |(kind, value)| kind.len() + value.len())
+                + message.len(),
         );
         html.push_str(&self.head);
         push_escaped(&mut html, title);
@@ -66,7 +78,9 @@ impl ResultTemplate {
         html.push_str(&self.before_message);
         push_escaped(&mut html, message);
         html.push_str(&self.before_controls);
-        if let Some(value) = value {
+        if let Some((kind, value)) = result {
+            html.push_str(&self.before_kind);
+            push_escaped(&mut html, kind);
             html.push_str(&self.before_value);
             push_escaped(&mut html, value);
             html.push_str(&self.after_value);
@@ -105,15 +119,15 @@ pub(super) fn failure() -> Result<Response> {
 }
 
 pub(super) async fn value(env: &Env, query: &str, result: ResolvedValue) -> Result<Response> {
-    let title = match result.kind {
-        ResultKind::Calculation => "Calculation",
-        ResultKind::DateTime => "Date & time",
-        ResultKind::Action(title) => title,
+    let (title, kind) = match result.kind {
+        ResultKind::Calculation => ("Calculation", "calculation"),
+        ResultKind::DateTime => ("Date & time", "datetime"),
+        ResultKind::Action(title) => (title, "action"),
     };
     let Ok(template) = template(env).await else {
         return failure();
     };
-    let html = template.render(title, query, Some(&result.value), "");
+    let html = template.render(title, query, Some((kind, &result.value)), "");
     Ok(html_response(200)?.fixed(html.into_bytes()))
 }
 
@@ -131,7 +145,7 @@ mod tests {
     #[test]
     fn slots_are_literal_and_errors_omit_controls() {
         let template = ResultTemplate::parse(
-            "%%TITLE%% %%QUERY%% %%MESSAGE%%%%BEGIN_VALUE%%copy %%VALUE%%%%END_VALUE%%",
+            "%%TITLE%% %%QUERY%% %%MESSAGE%%%%BEGIN_VALUE%%%%RESULT_KIND%% copy %%VALUE%%%%END_VALUE%%",
         )
         .unwrap();
         assert_eq!(
@@ -139,8 +153,8 @@ mod tests {
             "T &lt;script&gt;&amp;%%VALUE%% usage"
         );
         assert_eq!(
-            template.render("T", "π", Some("<b>\"'"), ""),
-            "T π copy &lt;b&gt;&quot;&#39;"
+            template.render("T", "π", Some(("calculation", "<b>\"'")), ""),
+            "T π calculation copy &lt;b&gt;&quot;&#39;"
         );
         assert!(ResultTemplate::parse("missing").is_none());
     }
