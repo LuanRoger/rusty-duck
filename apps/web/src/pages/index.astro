@@ -1,8 +1,59 @@
 ---
 import Base from "../layouts/Base.astro";
-import SearchCTA from "../components/SearchCTA.astro";
+import type { SearchCTAProps as Props } from "../types/search-cta";
+import Wordmark from "../assets/icons/rusty-duck-wordmark.svg";
+import Search from "../components/Search.astro";
+import SearchSuggestions from "../components/SearchSuggestions.astro";
+import ExternalLinkIcon from "../assets/icons/external-link.svg";
+
+const { className } = Astro.props;
 ---
 
 <Base>
-    <SearchCTA className="w-full flex-1 px-4 py-6 sm:px-0" />
+    <main
+        class:list={[
+            "flex w-[calc(100%-2rem)] max-w-170 flex-col items-center justify-center gap-7 my-auto",
+            className,
+        ]}
+    >
+        <h1 class="w-full max-w-125">
+            <span class="sr-only">Rusty Duck</span>
+            <Wordmark class="h-auto w-full" aria-hidden="true" />
+        </h1>
+        <div class="flex w-full flex-col items-center gap-4">
+            <Search />
+            <SearchSuggestions />
+        </div>
+        <a
+            href="https://github.com/LuanRoger/rusty-duck#browser-setup"
+            class="inline-flex gap-1 items-center underline text-base-content/70"
+        >
+            Add to your browser <ExternalLinkIcon />{" "}
+        </a>
+    </main>
+
+    <script>
+        const input = document.querySelector<HTMLInputElement>("#search-input");
+
+        if (input) {
+            for (const button of document.querySelectorAll<HTMLButtonElement>(
+                "[data-search-suggestion]",
+            )) {
+                button.addEventListener("click", () => {
+                    input.value = button.value;
+                    input.focus();
+                });
+            }
+        }
+    </script>
+    <span class="text-sm text-base-content/70 gap-1 inline-flex items-center">
+        Made by{" "}
+        <a
+            href="https://github.com/LuanRoger"
+            target="_blank"
+            class="underline"
+        >
+            Luan Roger
+        </a>
+    </span>
 </Base>

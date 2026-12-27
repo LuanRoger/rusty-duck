@@ -2,13 +2,14 @@
 import SearchIcon from "../assets/icons/search.svg";
 ---
 
-<form
-    class="flex w-full flex-col gap-1 sm:max-w-3/4"
-    action="/search"
-    method="GET"
->
-    <label class="input w-full text-base" for="search-input">
-        <SearchIcon width={16} height={16} class="shrink-0" aria-hidden="true" />
+<form class="flex w-full flex-col gap-1" action="/search" method="GET">
+    <label class="input input-lg h-14 w-full" for="search-input">
+        <SearchIcon
+            width={24}
+            height={24}
+            class="shrink-0"
+            aria-hidden="true"
+        />
         <input
             type="text"
             id="search-input"

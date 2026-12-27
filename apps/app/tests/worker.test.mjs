@@ -113,18 +113,20 @@ test("ordinary queries and explicit bangs keep redirect priority", async () => {
 });
 
 test("calculator metadata and template output agree", async () => {
-    for (const [q, expected] of [
+    for (const [q, expected, kind = "calculation"] of [
         ["1+1", "2"],
         ["5 km -> m", "5000 m"],
         ["32 °F to °C", "0 °C"],
-        ["1797795025123 to iso", "2026-12-20T19:30:25.123Z"],
+        ["1797795025123 to iso", "2026-12-20T19:30:25.123Z", "datetime"],
     ]) {
         const response = await request("suggest", q);
         assert.equal(response.headers.get("content-type"), "application/x-suggestions+json");
         assert.deepEqual(await response.json(), [
             q, [`= ${expected}`], [""], [], { "google:suggesttype": ["CALCULATOR"] },
         ]);
-        assert.equal(value(await result(q)), expected);
+        const html = await result(q);
+        assert.equal(value(html), expected);
+        assert.match(html, new RegExp(`<output id="result"[^>]*data-result-kind="${kind}"`));
     }
 });
 
@@ -138,6 +140,7 @@ test("template reuse keeps user data and copy controls request-local", async () 
     const second = await result(":uuid");
     assert.notEqual(value(second), first);
     assert.match(second, /id="copy"/);
+    assert.match(second, /<output id="result"[^>]*data-result-kind="action"/);
 });
 
 test("HEAD preserves status without a body or invented length", async () => {

@@ -1,34 +1,46 @@
 ---
-type ListItem = {
-    id?: string;
-    title: string;
-    description?: string;
-    trailing?: string;
-};
+import type { ComponentProps } from "astro/types";
+import ListItem from "./ListItem.astro";
 
 interface Props {
     id?: string;
     className?: string;
-    items?: ListItem[];
+    items?: ComponentProps<typeof ListItem>[];
 }
 
 const { id, className, items } = Astro.props;
 ---
 
-<ul id={id} class:list={["list rounded-box bg-base-100", className]}>
-    {items?.map(({ title, description, trailing }) => (
-        <li class="list-row flex justify-between items-center gap-3 p-3 sm:gap-4 sm:p-4">
-            <div class="min-w-0">
-                <div class="font-semibold">{title}</div>
-                {description && (
-                    <div class="text-sm text-base-content/70">
-                        {description}
-                    </div>
-                )}
-            </div>
-            {trailing && (
-                <code class="badge badge-md badge-primary">{trailing}</code>
-            )}
-        </li>
-    ))}
+<ul id={id} data-copy-list class:list={["list rounded-box bg-base-100", className]}>
+    {items?.map((item) => <ListItem {...item} />)}
 </ul>
+<span role="status" class="sr-only"></span>
+
+<script>
+    const resets = new WeakMap<HTMLButtonElement, number>();
+
+    for (const list of document.querySelectorAll("[data-copy-list]")) {
+        const status = list.nextElementSibling!;
+        list.addEventListener("click", async (event) => {
+            if (!(event.target instanceof Element)) return;
+            const button = event.target.closest<HTMLButtonElement>("[data-copy-badge]");
+            const value = button?.querySelector("[data-list-trailing]")?.textContent;
+            if (!button || !value) return;
+
+            status.textContent = "";
+            try {
+                await navigator.clipboard.writeText(value);
+            } catch {
+                status.textContent = `Could not copy ${value}.`;
+                return;
+            }
+
+            status.textContent = `Copied ${value}.`;
+            button.setAttribute("data-copied", "");
+            window.clearTimeout(resets.get(button));
+            resets.set(button, window.setTimeout(() => {
+                button.removeAttribute("data-copied");
+            }, 1200));
+        });
+    }
+</script>

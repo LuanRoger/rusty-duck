@@ -2,11 +2,12 @@
 import SearchIcon from "../assets/icons/search.svg";
 import Base from "../layouts/Base.astro";
 import List from "../components/List.astro";
+import ListItem from "../components/ListItem.astro";
 ---
 
 <Base>
     <main class="flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 sm:gap-6 lg:px-0">
-        <h1 class="text-2xl font-bold">Bangs</h1>
+        <h1 class="text-2xl">Bangs</h1>
         <div class="sticky top-2 bg-base-100 z-10">
             <label class="input w-full text-base sm:input-lg">
                 <SearchIcon
@@ -45,19 +46,7 @@ import List from "../components/List.astro";
             ></span>
             <List id="bang-results" />
             <template id="bang-row">
-                <li class="list-row flex justify-between items-center gap-3 p-3 wrap-anywhere sm:gap-4 sm:p-4">
-                    <div class="min-w-0">
-                        <div class="font-semibold" data-name></div>
-                        <div
-                            class="text-sm text-base-content/70"
-                            data-domain
-                        ></div>
-                    </div>
-                    <div
-                        data-trigger
-                        class="badge badge-md badge-primary"
-                    ></div>
-                </li>
+                <ListItem title="" description="" trailing="" canCopy />
             </template>
             <p
                 id="bang-empty"
@@ -96,9 +85,9 @@ import List from "../components/List.astro";
         const rows = matches.map(({ t, s, d }) => {
             const row = template.content.cloneNode(true) as DocumentFragment;
 
-            row.querySelector("[data-trigger]")!.textContent = `!${t}`;
-            row.querySelector("[data-name]")!.textContent = s;
-            row.querySelector("[data-domain]")!.textContent = d;
+            row.querySelector("[data-list-title]")!.textContent = s;
+            row.querySelector("[data-list-description]")!.textContent = d;
+            row.querySelector("[data-list-trailing]")!.textContent = `!${t}`;
 
             return row;
         });
@@ -108,9 +97,8 @@ import List from "../components/List.astro";
             ? `Showing first ${rows.length} results`
             : `${rows.length} ${rows.length === 1 ? "result" : "results"}`;
 
-        const hide = rows.length !== 0;
-        empty.hidden = hide;
-        loading.hidden = hide;
+        empty.hidden = rows.length !== 0;
+        loading.hidden = true;
     };
 
     worker.onerror = () => {

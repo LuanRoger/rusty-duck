@@ -3,19 +3,50 @@
   themes: light --default, dark --prefersdark, retro;
 }
 
-@font-face {
-	font-family: FunnelDisplay;
-	src: url("../assets/fonts/FunnelDisplay.ttf") format("truetype");
-	font-display: swap;
+@theme inline {
+  --font-display: var(--font-pixelify);
+  --font-sans: var(--font-space);
+  --font-mono: var(--font-geist-mono);
 }
 
-@font-face {
-	font-family: FunnelSans;
-	src: url("../assets/fonts/FunnelSans.ttf") format("truetype");
-	font-display: swap;
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  h2, .subtitle {
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
 }
 
-@theme {
-    --font-display: FunnelDisplay;
-    --font-sans: FunnelSans;
+nav .tab {
+  font-weight: 500;
+}
+
+.input > input {
+  font-weight: 400;
+}
+
+.btn {
+  font-weight: 600;
+}
+
+[data-trigger], output[data-result-kind] {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+output:is([data-result-kind="calculation"], [data-result-kind="datetime"]) {
+  font-weight: 600;
 }
