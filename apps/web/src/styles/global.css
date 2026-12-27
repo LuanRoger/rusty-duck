@@ -20,8 +20,8 @@
   }
 
   h2, .subtitle {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-weight: 600;
   }
 
   code {

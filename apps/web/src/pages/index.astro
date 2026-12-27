@@ -12,13 +12,18 @@ const { className } = Astro.props;
 <Base>
     <main
         class:list={[
-            "flex w-[calc(100%-2rem)] max-w-250 flex-col items-center justify-center gap-7 my-auto",
+            "flex w-[calc(100%-2rem)] max-w-170 flex-col items-center justify-center gap-7 my-auto",
             className,
         ]}
     >
-        <Wordmark class="h-auto w-full" />
-        <Search />
-        <SearchSuggestions />
+        <h1 class="w-full max-w-125">
+            <span class="sr-only">Rusty Duck</span>
+            <Wordmark class="h-auto w-full" aria-hidden="true" />
+        </h1>
+        <div class="flex w-full flex-col items-center gap-4">
+            <Search />
+            <SearchSuggestions />
+        </div>
         <a
             href="https://github.com/LuanRoger/rusty-duck#browser-setup"
             class="inline-flex gap-1 items-center underline text-base-content/70"
