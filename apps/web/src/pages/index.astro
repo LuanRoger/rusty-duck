@@ -9,7 +9,14 @@ import ExternalLinkIcon from "../assets/icons/external-link.svg";
 const { className } = Astro.props;
 ---
 
-<Base>
+<Base
+    title="Search"
+    seo={{
+        title: "Web Search and Address Bar Shortcuts",
+        description:
+            "Search the web with Google, jump straight to sites with bangs, and run calculations or unit conversions from your browser's address bar.",
+    }}
+>
     <main
         class:list={[
             "flex w-[calc(100%-2rem)] max-w-170 flex-col items-center justify-center gap-7 my-auto",

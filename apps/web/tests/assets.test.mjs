@@ -26,6 +26,38 @@ test("only pages linked in the navbar have an active tab", async () => {
     }
 });
 
+test("public pages have distinct metadata and the result template stays noindex", async () => {
+    const socialTitles = new Set();
+    const descriptions = new Set();
+    for (const [page, tab] of [["", "Search"], ["bangs/", "Bangs"], ["commands/", "Commands"]]) {
+        const html = await readFile(new URL(`../dist/${page}index.html`, import.meta.url), "utf8");
+        const [head] = html.split("</head>");
+        const pageTitle = `${tab} | Rusty Duck`;
+        const socialTitle = head.match(/<meta property="og:title" content="([^"]+)"/)?.[1];
+        const description = head.match(/<meta name="description" content="([^"]+)"/)?.[1];
+        const canonical = new URL(head.match(/<link rel="canonical" href="([^"]+)"/)?.[1]);
+        const image = new URL("/og-image.png", canonical);
+
+        assert.ok(head.includes(`<title>${pageTitle}</title>`));
+        assert.ok(socialTitle && socialTitle.length > pageTitle.length, `Missing descriptive social title on /${page}`);
+        assert.ok(head.includes(`<meta name="twitter:title" content="${socialTitle}"`));
+        assert.ok(description, `Missing description on /${page}`);
+        socialTitles.add(socialTitle);
+        descriptions.add(description);
+        assert.equal(canonical.href, `${canonical.origin}/${page}`);
+        assert.ok(head.includes(`<meta property="og:url" content="${canonical.href}"`));
+        assert.ok(head.includes(`<meta property="og:image" content="${image.href}"`));
+        assert.ok(head.includes('<meta name="twitter:card" content="summary_large_image"'));
+        assert.ok(head.includes(`<meta name="twitter:image" content="${image.href}"`));
+    }
+    assert.equal(socialTitles.size, 3);
+    assert.equal(descriptions.size, 3);
+
+    const result = await readFile(new URL("../dist/result/index.html", import.meta.url), "utf8");
+    assert.ok(result.includes('<meta name="robots" content="noindex,nofollow"'));
+    assert.ok(!result.includes('rel="canonical"'));
+});
+
 test("precomputed index preserves every row and Fuse ranking", async t => {
     const all = JSON.parse(await readFile("../../data/bangs.json", "utf8"));
     const compact = all.map(({ t, s, d }) => ({ t, s, d }));

@@ -3,9 +3,15 @@ import type { BaseLayoutProps as Props } from "../types/base-layout";
 import LinksSection from "../components/LinksSection.astro";
 import NavBar from "../components/NavBar.astro";
 import { Font } from "astro:assets";
+import { ENV } from "varlock/env";
 import "../styles/global.css";
 
-const { className } = Astro.props;
+const { className, title, seo } = Astro.props;
+const pageTitle = title ? `${title} | Rusty Duck` : "Rusty Duck";
+const socialTitle = seo && `${seo.title} | Rusty Duck`;
+const canonicalUrl = new URL(Astro.url.pathname, ENV.SITE_URL).href;
+const imageUrl = new URL("/og-image.png", ENV.SITE_URL).href;
+const imageAlt = "Rusty Duck logo over a pixel-art lake at dusk with the tagline Less typing. More doing.";
 ---
 
 <html lang="en" data-theme="retro">
@@ -26,7 +32,27 @@ const { className } = Astro.props;
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
-        <title>Rusty Duck</title>
+        <title>{pageTitle}</title>
+        {seo && (
+            <>
+                <meta name="description" content={seo.description} />
+                <link rel="canonical" href={canonicalUrl} />
+                <meta property="og:type" content="website" />
+                <meta property="og:site_name" content="Rusty Duck" />
+                <meta property="og:title" content={socialTitle} />
+                <meta property="og:description" content={seo.description} />
+                <meta property="og:url" content={canonicalUrl} />
+                <meta property="og:image" content={imageUrl} />
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+                <meta property="og:image:alt" content={imageAlt} />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content={socialTitle} />
+                <meta name="twitter:description" content={seo.description} />
+                <meta name="twitter:image" content={imageUrl} />
+                <meta name="twitter:image:alt" content={imageAlt} />
+            </>
+        )}
         <slot name="head" />
     </head>
     <body
