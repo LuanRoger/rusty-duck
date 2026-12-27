@@ -148,7 +148,7 @@ Configure `CLOUDFLARE_API_TOKEN` as a GitHub Actions secret and `CLOUDFLARE_ACCO
 
 For a local deploy with an API token, set the two credentials in `apps/app/.env.local` or supply them through the shell. Use [Varlock local encryption](https://varlock.dev/guides/local-encryption/) if storing the token in that file. After `pnpm build`, run `APP_ENV=production pnpm --filter app run deploy` to require both credentials before starting Wrangler. `pnpm --filter app run deploy --dry-run` checks the bundle without deployment credentials.
 
-For a self-hosted instance, update the search and suggestion URLs in [`opensearch.xml`](apps/web/public/opensearch.xml) to point to your domain before building.
+For a self-hosted instance, set `SITE_URL` in `apps/web/.env.local` to your public domain before building. OpenSearch URLs, canonical URLs, and social metadata are generated automatically at build time.
 
 ## AI policy
 
