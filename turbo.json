@@ -8,7 +8,7 @@
     "web#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/.env.schema", "$TURBO_ROOT$/data/bangs.json", "$TURBO_ROOT$/assets/rusty-duck-wordmark.svg"],
-      "env": ["APP_ENV"],
+      "env": ["APP_ENV", "SITE_URL"],
       "outputs": ["./dist/**"]
     },
     "app#build": {
