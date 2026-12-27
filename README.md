@@ -44,13 +44,6 @@ https://search.luanroger.dev/suggest?q=%s
 
 Try `!` for popular bangs, `!git` for matching shortcuts, or `:u` for the UUID command. Chromium can display calculation and date previews using its `CALCULATOR` suggestion format. Other browsers may hide the preview. Press Enter to get the result even if no preview appears.
 
-## How queries work
-
-- **Bangs** are [DuckDuckGo-style shortcuts](https://duckduckgo.com/bangs) at the start of a query. A bang takes priority over calculations and commands. Use `!g 1+1` to search Google for the literal expression.
-- **Commands** start with `:`. Use `:uuid` without arguments. Suggestions never generate a UUID. Reloading the result generates another one. Unknown commands and invalid arguments show help.
-- **Dates and calculations** need no prefix. Rusty Duck evaluates supported expressions with [Fend](https://github.com/printfn/fend) in a fresh context per request. The calculator accepts up to 256 bytes and limits evaluation work. It has no saved variables, randomness, or exchange-rate service.
-- **Everything else** goes to Google. This includes standalone numbers like `2026`, ordinary text like `uuid v7`, and expressions that fail validation or exceed the evaluation budget.
-
 ### Date and time
 
 A preview of `now in iso` reflects the time of the suggestion request. Pressing Enter requests a fresh timestamp.
@@ -80,12 +73,6 @@ The request handlers do not explicitly log queries. [Wrangler configuration](app
 
 Suggestion responses and result pages use `Cache-Control: no-store`. The auto-copy preference is stored in your browser's local storage.
 
-## How it works
-
-A [Rust Worker](apps/app) compiled to WebAssembly handles dynamic requests on Cloudflare. [Astro](apps/web) builds the home page, bang directory, and a reusable HTML result template. The Worker fills that template with escaped text and returns the result in the same request.
-
-Both builds read [`data/bangs.json`](data/bangs.json). The [Rust build script](apps/app/build.rs) compiles shortcuts into a finite state transducer (FST) and deduplicates destination URLs. The [web build](apps/web/plugins/bang-index.mjs) precomputes a Fuse.js index for the bang directory. A Web Worker searches that index off the main thread.
-
 ## HTTP reference
 
 All three endpoints accept `GET` and `HEAD`. Other methods return `405`. Both query endpoints require exactly one non-blank `q` parameter and ignore unrelated parameters. Encode a literal plus sign as `%2B`, as in `1%2B1`.
@@ -107,7 +94,7 @@ Suggestion responses start with `[originalQuery, suggestions]` and may include d
 ### Requirements
 
 - [Rust](https://www.rust-lang.org/tools/install) with the `wasm32-unknown-unknown` target
-- [Node.js](https://nodejs.org/) 26 (the version used in CI)
+- [Node.js](https://nodejs.org/) 26
 - [pnpm](https://pnpm.io/) 12.21 or later in the 12.x series
 - [`worker-build`](https://crates.io/crates/worker-build) 0.9.0
 - A Cloudflare account for deployment
@@ -141,21 +128,6 @@ curl -i 'http://localhost:8787/search?q=!g+rust+language'
 curl -G --data-urlencode 'q=2+2' http://localhost:8787/suggest
 ```
 
-### Run checks
-
-```sh
-cd apps/app
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-cd ../..
-pnpm build
-pnpm test
-pnpm --filter app run deploy --dry-run
-```
-
-Build before running `pnpm test`. The integration tests use the compiled Worker and generated Astro assets. The dry run validates the bundle without uploading it.
-
 ## Deployment
 
 The [GitHub Actions workflow](.github/workflows/deploy.yml) checks Rust, builds both workspaces, tests the generated assets and Worker, and validates the Wrangler bundle on pull requests and pushes to `main`. Successful pushes to `main` deploy the Worker and static assets together.
@@ -164,12 +136,8 @@ Configure `CLOUDFLARE_API_TOKEN` as a GitHub Actions secret and `CLOUDFLARE_ACCO
 
 For a self-hosted instance, update the search and suggestion URLs in [`opensearch.xml`](apps/web/public/opensearch.xml) to point to your domain before building.
 
-## Contributing
-
-For a bug report, include a minimal example, the expected result, and what happened. For suggestion issues, include the browser and version. Replace any private search terms with sample data before [opening an issue](https://github.com/LuanRoger/rusty-duck/issues).
-
-For changes to bangs, edit the shared JSON file and run the checks above to verify both indexes.
-
 ## AI policy
+
+<img src="https://0rwx.com/static/AI-W-dark.png" width="64" />
 
 [WRITE](https://0rwx.com) — AI has read-write permissions.
