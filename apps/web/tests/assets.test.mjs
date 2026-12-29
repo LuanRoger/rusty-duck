@@ -29,17 +29,21 @@ test("only pages linked in the navbar have an active tab", async () => {
 test("public pages have distinct metadata and the result template stays noindex", async () => {
     const socialTitles = new Set();
     const descriptions = new Set();
-    for (const [page, tab] of [["", "Search"], ["bangs/", "Bangs"], ["commands/", "Commands"]]) {
+    for (const [page, pageTitle] of [
+        ["", "Rusty Duck — Search, Bangs & Quick Commands"],
+        ["bangs/", "Search Bang Shortcuts | Rusty Duck"],
+        ["commands/", "Address Bar Commands | Rusty Duck"],
+    ]) {
         const html = await readFile(new URL(`../dist/${page}index.html`, import.meta.url), "utf8");
         const [head] = html.split("</head>");
-        const pageTitle = `${tab} | Rusty Duck`;
         const socialTitle = head.match(/<meta property="og:title" content="([^"]+)"/)?.[1];
         const description = head.match(/<meta name="description" content="([^"]+)"/)?.[1];
         const canonical = new URL(head.match(/<link rel="canonical" href="([^"]+)"/)?.[1]);
         const image = new URL("/og-image.png", canonical);
 
-        assert.ok(head.includes(`<title>${pageTitle}</title>`));
-        assert.ok(socialTitle && socialTitle.length > pageTitle.length, `Missing descriptive social title on /${page}`);
+        const title = head.match(/<title>([^<]+)<\/title>/)?.[1]?.replace(/&(?:amp|#38|#x26);/gi, "&");
+        assert.equal(title, pageTitle);
+        assert.ok(socialTitle && socialTitle.endsWith(" | Rusty Duck"), `Missing descriptive social title on /${page}`);
         assert.ok(head.includes(`<meta name="twitter:title" content="${socialTitle}"`));
         assert.ok(description, `Missing description on /${page}`);
         socialTitles.add(socialTitle);
@@ -49,6 +53,18 @@ test("public pages have distinct metadata and the result template stays noindex"
         assert.ok(head.includes(`<meta property="og:image" content="${image.href}"`));
         assert.ok(head.includes('<meta name="twitter:card" content="summary_large_image"'));
         assert.ok(head.includes(`<meta name="twitter:image" content="${image.href}"`));
+
+        const structuredData = [...head.matchAll(/<script\b[^>]*\btype="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+        assert.equal(structuredData.length, page === "" ? 1 : 0);
+        if (page === "") {
+            assert.deepEqual(JSON.parse(structuredData[0][1]), {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: "Rusty Duck",
+                url: canonical.href,
+                description: description.replace(/&#(?:39|x27);|&apos;/gi, "'"),
+            });
+        }
     }
     assert.equal(socialTitles.size, 3);
     assert.equal(descriptions.size, 3);
@@ -56,6 +72,8 @@ test("public pages have distinct metadata and the result template stays noindex"
     const result = await readFile(new URL("../dist/result/index.html", import.meta.url), "utf8");
     assert.ok(result.includes('<meta name="robots" content="noindex,nofollow"'));
     assert.ok(!result.includes('rel="canonical"'));
+    assert.ok(!result.includes('application/ld+json'));
+    assert.ok(result.includes("<title>Rusty Duck</title>"));
 });
 
 test("precomputed index preserves every row and Fuse ranking", async t => {

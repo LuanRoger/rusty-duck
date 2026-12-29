@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { ENV } from "varlock/env";
 import type { SearchCTAProps as Props } from "../types/search-cta";
 import Wordmark from "../assets/icons/rusty-duck-wordmark.svg";
 import Search from "../components/Search.astro";
@@ -7,16 +8,29 @@ import SearchSuggestions from "../components/SearchSuggestions.astro";
 import ExternalLinkIcon from "../assets/icons/external-link.svg";
 
 const { className } = Astro.props;
+const description = "Search the web with Google, jump straight to sites with bangs, and run calculations or unit conversions from your browser's address bar.";
+const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Rusty Duck",
+    url: new URL("/", ENV.SITE_URL).href,
+    description,
+};
 ---
 
 <Base
-    title="Search"
+    title={"Rusty Duck — Search, Bangs & Quick Commands"}
     seo={{
         title: "Web Search and Address Bar Shortcuts",
-        description:
-            "Search the web with Google, jump straight to sites with bangs, and run calculations or unit conversions from your browser's address bar.",
+        description,
     }}
 >
+    <script
+        slot="head"
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(website).replace(/</g, "\\u003c")}
+    />
     <main
         class:list={[
             "flex w-[calc(100%-2rem)] max-w-170 flex-col items-center justify-center gap-7 my-auto",

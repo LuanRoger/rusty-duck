@@ -7,7 +7,7 @@ import { ENV } from "varlock/env";
 import "../styles/global.css";
 
 const { className, title, seo } = Astro.props;
-const pageTitle = title ? `${title} | Rusty Duck` : "Rusty Duck";
+const pageTitle = title ?? "Rusty Duck";
 const socialTitle = seo && `${seo.title} | Rusty Duck`;
 const canonicalUrl = new URL(Astro.url.pathname, ENV.SITE_URL).href;
 const imageUrl = new URL("/og-image.png", ENV.SITE_URL).href;
