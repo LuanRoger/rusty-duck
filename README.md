@@ -96,14 +96,14 @@ Suggestion responses start with `[originalQuery, suggestions]` and may include d
 - [Rust](https://www.rust-lang.org/tools/install) with the `wasm32-unknown-unknown` target
 - [Node.js](https://nodejs.org/) 26
 - [pnpm](https://pnpm.io/) 12.21 or later in the 12.x series
-- [`worker-build`](https://crates.io/crates/worker-build) 0.9.0
+- [`worker-build`](https://crates.io/crates/worker-build) 0.10.0
 - A Cloudflare account for deployment
 
 Install the Rust WebAssembly target and Worker build tool:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install worker-build --version 0.9.0 --locked
+cargo install worker-build --version 0.10.0 --locked
 ```
 
 ### Run locally

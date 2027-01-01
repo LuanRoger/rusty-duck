@@ -5,10 +5,10 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "test": "pnpm --recursive --if-present run test"
+    "test": "pnpm build && pnpm --recursive --if-present run test"
   },
   "devDependencies": {
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.19",
     "varlock": "^1.26.0"
   },
   "devEngines": {
