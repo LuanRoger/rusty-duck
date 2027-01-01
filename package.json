@@ -8,7 +8,7 @@
     "test": "pnpm --recursive --if-present run test"
   },
   "devDependencies": {
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.19",
     "varlock": "^1.26.0"
   },
   "devEngines": {
